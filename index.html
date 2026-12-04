@@ -178,6 +178,11 @@
       font-weight: 700;
       color: var(--success);
       min-height: 22px;
+      word-break: break-word;
+    }
+
+    .gate-status.error {
+      color: var(--danger);
     }
 
     header {
@@ -856,8 +861,8 @@
       }
     };
 
-    const CONTENT_STORAGE_KEY = "bastatahalk_omar_salem_content_v9";
-    const PROGRESS_STORAGE_KEY = "bastatahalk_omar_salem_progress_v9";
+    const CONTENT_STORAGE_KEY = "bastatahalk_omar_salem_content_v10";
+    const PROGRESS_STORAGE_KEY = "bastatahalk_omar_salem_progress_v10";
 
     let currentStep = "welcome";
     let currentStage = "prep3";
@@ -926,7 +931,6 @@
     const auth = getAuth(app);
     const db = getFirestore(app);
     const provider = new GoogleAuthProvider();
-    provider.setCustomParameters({ prompt: "select_account" });
     const stageContentDocRef = doc(db, "platform", "stageContent");
 
     async function syncContentToCloud() {
@@ -1010,6 +1014,11 @@
     const loaderPercent = document.getElementById("loaderPercent");
     const loadingStepText = document.getElementById("loadingStepText");
 
+    function setLoginMessage(msg, isError = false) {
+      loginStatusText.classList.toggle("error", isError);
+      loginStatusText.textContent = msg;
+    }
+
     function showStep(stepName) {
       currentStep = stepName;
       welcomeScreen.classList.add("hidden");
@@ -1080,7 +1089,7 @@
     });
 
     document.getElementById("backToWelcomeBtn").addEventListener("click", () => {
-      loginStatusText.textContent = "";
+      setLoginMessage("", false);
       showStep("welcome");
     });
 
@@ -1114,15 +1123,19 @@
           };
           await loadUserFromCloud(currentUser);
           await syncUserToCloud(currentUser);
-          loginStatusText.style.color = "#0f766e";
-          loginStatusText.textContent = "تم تسجيل الدخول بنجاح";
+          setLoginMessage("تم تسجيل الدخول بنجاح", false);
           showStep("stageSelect");
         }
       })
       .catch((err) => {
         if (err && err.code && err.code !== "auth/no-auth-event") {
-          loginStatusText.style.color = "#b91c1c";
-          loginStatusText.textContent = err.message || err.code;
+          const isApiKeyErr = String(err.code).includes("api-key");
+          setLoginMessage(
+            isApiKeyErr
+              ? "مفتاح apiKey في firebaseConfig يحتاج نسخه كاملاً من إعدادات التطبيق في Firebase."
+              : err.message || err.code,
+            true
+          );
         }
       });
 
@@ -1136,8 +1149,7 @@
         await loadUserFromCloud(currentUser);
         await syncUserToCloud(currentUser);
         if (currentStep === "login") {
-          loginStatusText.style.color = "#0f766e";
-          loginStatusText.textContent = "تم تسجيل الدخول بنجاح";
+          setLoginMessage("تم تسجيل الدخول بنجاح", false);
           showStep("stageSelect");
         } else if (currentStep === "stageSelect") {
           updateStagePickerText();
@@ -1153,8 +1165,7 @@
     });
 
     document.getElementById("googleLoginBtn").addEventListener("click", async () => {
-      loginStatusText.style.color = "#0f766e";
-      loginStatusText.textContent = "جاري فتح تسجيل الدخول بحساب Google...";
+      setLoginMessage("جاري فتح تسجيل الدخول بحساب Google...", false);
       try {
         await setPersistence(auth, browserLocalPersistence);
         const cred = await signInWithPopup(auth, provider);
@@ -1166,7 +1177,7 @@
           };
           await loadUserFromCloud(currentUser);
           await syncUserToCloud(currentUser);
-          loginStatusText.textContent = "تم تسجيل الدخول بنجاح";
+          setLoginMessage("تم تسجيل الدخول بنجاح", false);
           showStep("stageSelect");
         }
       } catch (popupError) {
@@ -1174,18 +1185,23 @@
           try {
             await signInWithRedirect(auth, provider);
           } catch (redirectError) {
-            loginStatusText.style.color = "#b91c1c";
-            loginStatusText.textContent =
+            setLoginMessage(
               "تعذر تسجيل الدخول: " +
-              (redirectError && redirectError.message ? redirectError.message : popupError.message);
+                (redirectError && redirectError.message ? redirectError.message : popupError.message),
+              true
+            );
           }
         } else if (popupError && popupError.code === "auth/popup-closed-by-user") {
-          loginStatusText.style.color = "#b91c1c";
-          loginStatusText.textContent = "تم إغلاق نافذة تسجيل الدخول قبل إتمام العملية.";
+          setLoginMessage("تم إغلاق نافذة تسجيل الدخول قبل إتمام العملية.", true);
         } else {
-          loginStatusText.style.color = "#b91c1c";
-          loginStatusText.textContent =
-            "تعذر تسجيل الدخول: " + (popupError && popupError.message ? popupError.message : "حاول مرة أخرى");
+          const errMsg = (popupError && (popupError.code || popupError.message)) || "حاول مرة أخرى";
+          const isApiKeyErr = String(errMsg).toLowerCase().includes("api-key");
+          setLoginMessage(
+            isApiKeyErr
+              ? "مفتاح apiKey في firebaseConfig ناقص؛ انسخه كاملاً من إعدادات التطبيق في Firebase."
+              : "تعذر تسجيل الدخول: " + errMsg,
+            true
+          );
         }
       }
     });
@@ -1198,7 +1214,7 @@
       isControlUnlocked = false;
       document.getElementById("controlAuthCard").classList.add("hidden");
       document.getElementById("controlPanelCard").classList.add("hidden");
-      loginStatusText.textContent = "";
+      setLoginMessage("", false);
       showStep("login");
     }
 
