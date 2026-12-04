@@ -570,7 +570,7 @@
       <div class="gate-card">
         <span class="gate-tag">تسجيل الدخول</span>
         <h1>تسجيل الدخول بحساب Google</h1>
-        <p>سجل الدخول بحسابك على Google ثم اختر مرحلتك الدراسية للوصول إلى المحاضرات والاختبارات.</p>
+        <p>سجل الدخول بحسابك على Google ثم حدد مرحلتك الدراسية للوصول إلى محاضرات واختبارات مرحلتك فقط.</p>
         <div class="gate-actions">
           <button class="btn btn-primary" id="googleLoginBtn" type="button">تسجيل الدخول بحساب Google</button>
           <button class="btn btn-soft btn-sm" id="backToWelcomeBtn" type="button">العودة لشاشة الترحيب</button>
@@ -583,9 +583,9 @@
   <section class="stage-screen hidden" id="stageSelectScreen">
     <div class="container" style="display: flex; justify-content: center;">
       <div class="gate-card">
-        <span class="gate-tag">تحديد المرحلة الدراسية</span>
+        <span class="gate-tag">تثبيت المرحلة الدراسية</span>
         <h1>اختر مرحلتك الدراسية</h1>
-        <p id="stagePickerUserSub">تم تسجيل الدخول بنجاح — اختر المرحلة التي تدرس بها الآن.</p>
+        <p id="stagePickerUserSub">اختر مرحلتك الدراسية بعناية؛ سيتم ربط حسابك بها لعرض محتوى مرحلتك فقط.</p>
         <div class="stage-picker-grid">
           <button class="stage-pick-btn" data-pick-stage="prep3" type="button">
             <strong>تالتة إعدادي</strong>
@@ -619,14 +619,13 @@
             <span class="account-progress" id="accountProgress">تم تسجيل الدخول بنجاح</span>
           </div>
         </div>
-        <button class="btn btn-soft btn-sm" id="reselectStageBtn" type="button">تغيير المرحلة</button>
         <button class="btn btn-outline btn-sm" id="logoutBtn" type="button">تسجيل الخروج</button>
       </div>
 
       <button class="stealth-trigger" id="stealthControlTrigger" type="button" aria-label="إدارة"></button>
     </header>
 
-    <nav class="stages-bar" aria-label="اختيار المرحلة الدراسية">
+    <nav class="stages-bar hidden" id="adminStagesBar" aria-label="اختيار المرحلة الدراسية للتحكم">
       <button class="stage-tab active" data-stage="prep3" type="button">
         <span class="stage-title">تالتة إعدادي</span>
         <span class="stage-sub">الشهادة الإعدادية</span>
@@ -645,7 +644,7 @@
       <div>
         <section class="card">
           <div class="card-header">
-            <h2 id="lessonsHeading">المحاضرات والدروس — تالتة إعدادي</h2>
+            <h2 id="lessonsHeading">المحاضرات والدروس</h2>
             <span class="badge" id="lessonsCountBadge">0 درس</span>
           </div>
           <div class="lesson-list" id="lessonList"></div>
@@ -653,7 +652,7 @@
 
         <section class="card">
           <div class="card-header">
-            <h2 id="examsHeading">الاختبارات — تالتة إعدادي</h2>
+            <h2 id="examsHeading">الاختبارات</h2>
             <span class="badge" id="examsCountBadge">0 اختبار</span>
           </div>
           <div class="exam-list" id="examList"></div>
@@ -783,6 +782,7 @@
     };
 
     const CONTROL_PANEL_PASSWORD = "omar2026";
+    const VALID_STAGES = ["prep3", "sec1", "sec2"];
 
     const INITIAL_CONTENT = {
       prep3: {
@@ -856,11 +856,12 @@
       }
     };
 
-    const CONTENT_STORAGE_KEY = "bastatahalk_omar_salem_content_v10";
-    const PROGRESS_STORAGE_KEY = "bastatahalk_omar_salem_progress_v10";
+    const CONTENT_STORAGE_KEY = "bastatahalk_omar_salem_content_v11";
+    const PROGRESS_STORAGE_KEY = "bastatahalk_omar_salem_progress_v11";
 
     let currentStep = "welcome";
-    let currentStage = "prep3";
+    let currentStage = null;
+    let lockedStudentStage = null;
     let adminTargetStage = "prep3";
     let currentUser = null;
     let activeExam = null;
@@ -876,7 +877,7 @@
     function normalizeContentStages(stages) {
       const base = cloneInitialContent();
       if (!stages || typeof stages !== "object") return base;
-      ["prep3", "sec1", "sec2"].forEach((key) => {
+      VALID_STAGES.forEach((key) => {
         if (stages[key]) {
           base[key] = {
             label: stages[key].label || base[key].label,
@@ -917,7 +918,7 @@
     function getCurrentUserProgress() {
       const uid = currentUser ? currentUser.uid : "default_user";
       if (!progressByUser[uid]) {
-        progressByUser[uid] = { openedLessons: [], submittedExams: [] };
+        progressByUser[uid] = { openedLessons: [], submittedExams: [], lockedStage: null };
       }
       return progressByUser[uid];
     }
@@ -954,7 +955,7 @@
           if (data && data.stages) {
             platformContent = normalizeContentStages(data.stages);
             saveContentMap();
-            if (currentStep === "platform") {
+            if (currentStep === "platform" && currentStage) {
               renderPlatform();
             }
           }
@@ -966,6 +967,7 @@
     async function syncUserToCloud(userObj) {
       if (!userObj || !userObj.uid) return;
       const prog = getCurrentUserProgress();
+      const stageToSave = lockedStudentStage || currentStage || null;
       try {
         await setDoc(
           doc(db, "students", userObj.uid),
@@ -973,7 +975,8 @@
             uid: userObj.uid,
             name: userObj.name || "حساب Google",
             email: userObj.email || "",
-            stage: currentStage,
+            stage: stageToSave,
+            lockedStage: stageToSave,
             openedLessons: prog.openedLessons || [],
             submittedExams: prog.submittedExams || [],
             updatedAt: new Date().toISOString()
@@ -985,18 +988,32 @@
 
     async function loadUserFromCloud(userObj) {
       if (!userObj || !userObj.uid) return;
+      const localProg = getCurrentUserProgress();
+      let cloudStage = VALID_STAGES.includes(localProg.lockedStage) ? localProg.lockedStage : null;
+
       try {
         const snap = await getDoc(doc(db, "students", userObj.uid));
         if (snap.exists()) {
           const data = snap.data();
-          const localProg = getCurrentUserProgress();
+          if (VALID_STAGES.includes(data.lockedStage)) {
+            cloudStage = data.lockedStage;
+          } else if (VALID_STAGES.includes(data.stage)) {
+            cloudStage = data.stage;
+          }
           progressByUser[userObj.uid] = {
+            lockedStage: cloudStage,
             openedLessons: Array.from(new Set([...(localProg.openedLessons || []), ...(data.openedLessons || [])])),
             submittedExams: Array.from(new Set([...(localProg.submittedExams || []), ...(data.submittedExams || [])]))
           };
           saveProgressMap();
         }
       } catch {}
+
+      lockedStudentStage = cloudStage;
+      if (lockedStudentStage) {
+        currentStage = lockedStudentStage;
+        adminTargetStage = lockedStudentStage;
+      }
     }
 
     const welcomeScreen = document.getElementById("welcomeScreen");
@@ -1039,7 +1056,18 @@
     function updateStagePickerText() {
       const label = currentUser ? currentUser.name : "حساب Google";
       document.getElementById("stagePickerUserSub").textContent =
-        "مرحباً " + label + " — اختر المرحلة الدراسية للدخول إلى المحاضرات والاختبارات.";
+        "مرحباً " + label + " — اختر مرحلتك الدراسية ليتم تثبيتها وعرض محتواها فقط.";
+    }
+
+    function proceedAfterAuth() {
+      if (lockedStudentStage && VALID_STAGES.includes(lockedStudentStage)) {
+        currentStage = lockedStudentStage;
+        adminTargetStage = lockedStudentStage;
+        showStep("platform");
+        renderPlatform();
+      } else {
+        showStep("stageSelect");
+      }
     }
 
     function runLoadingScreen(afterDone) {
@@ -1050,8 +1078,8 @@
 
       showStep("loading");
       const stages = [
-        { pct: 35, text: "جاري تجهيز المنصة والمراحل الدراسية..." },
-        { pct: 75, text: "جاري تحميل الدروس والاختبارات..." },
+        { pct: 35, text: "جاري تجهيز المنصة..." },
+        { pct: 75, text: "جاري التحقق من بيانات الحساب..." },
         { pct: 100, text: "تم تجهيز المنصة بنجاح." }
       ];
 
@@ -1076,7 +1104,7 @@
     document.getElementById("continueBtn").addEventListener("click", () => {
       runLoadingScreen(() => {
         if (currentUser) {
-          showStep("stageSelect");
+          proceedAfterAuth();
         } else {
           showStep("login");
         }
@@ -1090,20 +1118,20 @@
 
     document.querySelectorAll(".stage-pick-btn").forEach((btn) => {
       btn.addEventListener("click", async () => {
-        currentStage = btn.dataset.pickStage;
-        adminTargetStage = currentStage;
+        const chosen = btn.dataset.pickStage;
+        if (!VALID_STAGES.includes(chosen)) return;
+        lockedStudentStage = chosen;
+        currentStage = chosen;
+        adminTargetStage = chosen;
+        const prog = getCurrentUserProgress();
+        prog.lockedStage = chosen;
+        saveProgressMap();
         activeExam = null;
         document.getElementById("examPanel").classList.add("hidden");
         await syncUserToCloud(currentUser);
         showStep("platform");
         renderPlatform();
       });
-    });
-
-    document.getElementById("reselectStageBtn").addEventListener("click", () => {
-      activeExam = null;
-      document.getElementById("examPanel").classList.add("hidden");
-      showStep("stageSelect");
     });
 
     setPersistence(auth, browserLocalPersistence).catch(() => {});
@@ -1119,7 +1147,7 @@
           await loadUserFromCloud(currentUser);
           await syncUserToCloud(currentUser);
           setLoginMessage("تم تسجيل الدخول بنجاح", false);
-          showStep("stageSelect");
+          proceedAfterAuth();
         }
       })
       .catch((err) => {
@@ -1139,14 +1167,23 @@
         await syncUserToCloud(currentUser);
         if (currentStep === "login") {
           setLoginMessage("تم تسجيل الدخول بنجاح", false);
-          showStep("stageSelect");
+          proceedAfterAuth();
         } else if (currentStep === "stageSelect") {
-          updateStagePickerText();
+          if (lockedStudentStage) {
+            proceedAfterAuth();
+          } else {
+            updateStagePickerText();
+          }
         } else if (currentStep === "platform") {
+          if (!currentStage && lockedStudentStage) {
+            currentStage = lockedStudentStage;
+          }
           renderPlatform();
         }
       } else {
         currentUser = null;
+        lockedStudentStage = null;
+        currentStage = null;
         if (currentStep === "platform" || currentStep === "stageSelect") {
           showStep("login");
         }
@@ -1167,7 +1204,7 @@
           await loadUserFromCloud(currentUser);
           await syncUserToCloud(currentUser);
           setLoginMessage("تم تسجيل الدخول بنجاح", false);
-          showStep("stageSelect");
+          proceedAfterAuth();
         }
       } catch (popupError) {
         if (popupError && popupError.code === "auth/popup-blocked") {
@@ -1194,7 +1231,10 @@
         await signOut(auth);
       } catch {}
       currentUser = null;
+      lockedStudentStage = null;
+      currentStage = null;
       isControlUnlocked = false;
+      document.getElementById("adminStagesBar").classList.add("hidden");
       document.getElementById("controlAuthCard").classList.add("hidden");
       document.getElementById("controlPanelCard").classList.add("hidden");
       setLoginMessage("", false);
@@ -1208,6 +1248,7 @@
     const controlPanelCard = document.getElementById("controlPanelCard");
     const controlAuthErrorBox = document.getElementById("controlAuthErrorBox");
     const adminTargetStageSelect = document.getElementById("adminTargetStageSelect");
+    const adminStagesBar = document.getElementById("adminStagesBar");
 
     document.getElementById("stealthControlTrigger").addEventListener("click", () => {
       controlAuthErrorBox.classList.add("hidden");
@@ -1232,11 +1273,13 @@
       const inputVal = document.getElementById("controlPasswordInput").value;
       if (inputVal === CONTROL_PANEL_PASSWORD) {
         isControlUnlocked = true;
-        adminTargetStage = currentStage;
+        adminTargetStage = currentStage || lockedStudentStage || "prep3";
+        currentStage = adminTargetStage;
         adminTargetStageSelect.value = adminTargetStage;
         controlAuthCard.classList.add("hidden");
         controlAuthErrorBox.classList.add("hidden");
         document.getElementById("controlPasswordInput").value = "";
+        adminStagesBar.classList.remove("hidden");
         controlPanelCard.classList.remove("hidden");
         renderPlatform();
       } else {
@@ -1247,11 +1290,16 @@
 
     document.getElementById("lockControlBtn").addEventListener("click", () => {
       isControlUnlocked = false;
+      adminStagesBar.classList.add("hidden");
       controlPanelCard.classList.add("hidden");
+      if (lockedStudentStage) {
+        currentStage = lockedStudentStage;
+      }
       renderPlatform();
     });
 
     adminTargetStageSelect.addEventListener("change", (e) => {
+      if (!isControlUnlocked) return;
       adminTargetStage = e.target.value;
       currentStage = adminTargetStage;
       activeExam = null;
@@ -1329,35 +1377,43 @@
 
     const stageTabs = document.querySelectorAll(".stage-tab");
     stageTabs.forEach((tab) => {
-      tab.addEventListener("click", async () => {
+      tab.addEventListener("click", () => {
+        if (!isControlUnlocked) return;
         currentStage = tab.dataset.stage;
         adminTargetStage = currentStage;
         adminTargetStageSelect.value = adminTargetStage;
         activeExam = null;
         document.getElementById("examPanel").classList.add("hidden");
-        await syncUserToCloud(currentUser);
         renderPlatform();
       });
     });
 
     function renderPlatform() {
-      const stageObj = platformContent[currentStage];
+      const activeKey = VALID_STAGES.includes(currentStage)
+        ? currentStage
+        : VALID_STAGES.includes(lockedStudentStage)
+        ? lockedStudentStage
+        : "prep3";
+      currentStage = activeKey;
+
+      const stageObj = platformContent[activeKey];
       const prog = getCurrentUserProgress();
 
-      document.body.setAttribute("data-stage", currentStage);
-      stageTabs.forEach((t) => t.classList.toggle("active", t.dataset.stage === currentStage));
-      adminTargetStageSelect.value = currentStage;
+      document.body.setAttribute("data-stage", activeKey);
+      adminStagesBar.classList.toggle("hidden", !isControlUnlocked);
+      stageTabs.forEach((t) => t.classList.toggle("active", t.dataset.stage === activeKey));
+      adminTargetStageSelect.value = activeKey;
 
       document.getElementById("accountName").textContent = currentUser ? currentUser.name : "حساب الطالب";
       document.getElementById("accountProgress").textContent =
-        "تم تسجيل الدخول بنجاح | المرحلة: " + stageObj.label;
+        "تم تسجيل الدخول بنجاح | المرحلة المثبتة: " + stageObj.label;
 
       document.getElementById("currentStageBadge").textContent = stageObj.label;
       document.getElementById("controlPanelHeading").textContent = "التحكم في المنصة — " + stageObj.label;
       document.getElementById("studentSummaryText").textContent =
         "تم تسجيل الدخول بنجاح بحساب " +
         (currentUser && currentUser.email ? currentUser.email : currentUser ? currentUser.name : "Google") +
-        " — المرحلة: " +
+        " — المرحلة المثبتة: " +
         stageObj.label +
         " | الدروس المفتوحة: " +
         prog.openedLessons.length +
