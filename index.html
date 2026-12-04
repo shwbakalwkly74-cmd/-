@@ -9,37 +9,47 @@
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #f3f6fc;
+      --bg: #eef2ff;
       --surface: #ffffff;
-      --surface-soft: #eef3fa;
-      --text: #0f172a;
-      --muted: #556478;
-      --border: #dde5f0;
-      --accent: #1d4ed8;
-      --accent-soft: #eaf1ff;
+      --surface-soft: #e6ecff;
+      --text: #0b132b;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --accent: #2563eb;
+      --accent-secondary: #d97706;
+      --accent-soft: #dbeafe;
       --accent-contrast: #ffffff;
-      --success: #0f766e;
-      --danger: #b91c1c;
-      --shadow: 0 14px 34px rgba(15, 23, 42, 0.08);
+      --success: #0d9488;
+      --danger: #dc2626;
+      --shadow: 0 14px 34px rgba(15, 23, 42, 0.09);
       --radius: 18px;
     }
 
     body[data-stage="prep3"] {
-      --accent: #0284c7;
+      --bg: #eef6ff;
+      --surface-soft: #e0f2fe;
+      --border: #bae6fd;
+      --accent: #0369a1;
+      --accent-secondary: #ea580c;
       --accent-soft: #e0f2fe;
-      --bg: #f1f9fe;
     }
 
     body[data-stage="sec1"] {
-      --accent: #4f46e5;
-      --accent-soft: #eef2ff;
-      --bg: #f4f5fe;
+      --bg: #f5f3ff;
+      --surface-soft: #ede9fe;
+      --border: #ddd6fe;
+      --accent: #6d28d9;
+      --accent-secondary: #db2777;
+      --accent-soft: #ede9fe;
     }
 
     body[data-stage="sec2"] {
-      --accent: #0f766e;
-      --accent-soft: #ccfbf1;
-      --bg: #f1fbf9;
+      --bg: #ecfdf5;
+      --surface-soft: #d1fae5;
+      --border: #a7f3d0;
+      --accent: #047857;
+      --accent-secondary: #0284c7;
+      --accent-soft: #d1fae5;
     }
 
     * {
@@ -52,7 +62,7 @@
       font-family: "Cairo", sans-serif;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.7;
+      line-height: 1.75;
       min-height: 100vh;
       transition: background 0.25s ease;
     }
@@ -75,6 +85,7 @@
       max-width: 540px;
       background: var(--surface);
       border: 1px solid var(--border);
+      border-top: 5px solid var(--accent);
       border-radius: 22px;
       padding: 34px 26px;
       box-shadow: var(--shadow);
@@ -93,7 +104,7 @@
     }
 
     .gate-card h1 {
-      font-size: 1.7rem;
+      font-size: 1.72rem;
       font-weight: 800;
       color: var(--text);
       margin-bottom: 10px;
@@ -156,7 +167,7 @@
     .loader-bar-fill {
       height: 100%;
       width: 0%;
-      background: var(--accent);
+      background: linear-gradient(90deg, var(--accent), var(--accent-secondary));
       transition: width 0.2s ease;
     }
 
@@ -189,6 +200,7 @@
       position: relative;
       background: var(--surface);
       border: 1px solid var(--border);
+      border-right: 6px solid var(--accent);
       border-radius: var(--radius);
       padding: 16px 22px 24px;
       box-shadow: var(--shadow);
@@ -207,7 +219,7 @@
     }
 
     .brand h2 {
-      font-size: 1.4rem;
+      font-size: 1.42rem;
       font-weight: 800;
       color: var(--accent);
       line-height: 1.25;
@@ -216,7 +228,7 @@
     .brand p {
       font-size: 0.88rem;
       color: var(--muted);
-      font-weight: 600;
+      font-weight: 700;
     }
 
     .header-actions {
@@ -392,7 +404,7 @@
 
     .workspace-layout {
       display: grid;
-      grid-template-columns: 255px 1fr;
+      grid-template-columns: 260px 1fr;
       gap: 22px;
       align-items: start;
     }
@@ -442,6 +454,7 @@
       background: var(--accent-soft);
       color: var(--accent);
       border-color: var(--border);
+      box-shadow: inset -3px 0 0 var(--accent-secondary);
     }
 
     .sidebar-divider {
@@ -452,6 +465,7 @@
 
     .sidebar-support-box {
       background: var(--surface-soft);
+      border: 1px solid var(--border);
       border-radius: 14px;
       padding: 12px;
       display: flex;
@@ -470,10 +484,6 @@
       inset: 0;
       background: rgba(15, 23, 42, 0.35);
       z-index: 25;
-    }
-
-    .desktop-only {
-      display: inline-flex;
     }
 
     .mobile-only {
@@ -509,6 +519,15 @@
       background: var(--accent-soft);
       color: var(--accent);
       font-weight: 700;
+      font-size: 0.78rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .badge-warm {
+      background: #fef3c7;
+      color: var(--accent-secondary);
+      font-weight: 800;
       font-size: 0.78rem;
       padding: 4px 10px;
       border-radius: 999px;
@@ -562,6 +581,7 @@
 
     .promo-body {
       padding: 14px 16px;
+      background: linear-gradient(180deg, var(--surface) 0%, var(--surface-soft) 100%);
     }
 
     .promo-top {
@@ -593,6 +613,10 @@
       align-items: center;
       justify-content: space-between;
       gap: 12px;
+    }
+
+    .item-row:hover {
+      border-color: var(--accent);
     }
 
     .item-info h3 {
@@ -660,7 +684,7 @@
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 16px;
-      background: var(--bg);
+      background: var(--surface-soft);
     }
 
     .question-block {
@@ -712,10 +736,6 @@
         grid-template-columns: 1fr;
       }
 
-      .desktop-only {
-        display: none !important;
-      }
-
       .mobile-only {
         display: inline-flex;
       }
@@ -744,7 +764,7 @@
       <div class="gate-card">
         <span class="gate-tag">بسطتهالك</span>
         <h1>أهلاً بك في منصة الدكتور عمر سالم</h1>
-        <p>منصة تعليمية لشرح المناهج ومتابعة المحاضرات والاختبارات والمنتدى لطلاب تالتة إعدادي وأولى ثانوي وتانية ثانوي.</p>
+        <p>منصة تعليمية لشرح المناهج ومتابعة الكورسات والمحاضرات والاختبارات والمنتدى لطلاب تالتة إعدادي وأولى ثانوي وتانية ثانوي.</p>
         <div class="gate-actions">
           <button class="btn btn-primary" id="continueBtn" type="button">اضغط للمتابعة</button>
         </div>
@@ -771,7 +791,7 @@
       <div class="gate-card">
         <span class="gate-tag">تسجيل الدخول</span>
         <h1>تسجيل الدخول بحساب Google</h1>
-        <p>سجل الدخول بحسابك على Google ثم حدد مرحلتك الدراسية للوصول إلى محاضرات واختبارات ومنتدى مرحلتك فقط.</p>
+        <p>سجل الدخول بحسابك على Google ثم حدد مرحلتك الدراسية للوصول إلى كورسات ومحاضرات واختبارات ومنتدى مرحلتك فقط.</p>
         <div class="gate-actions">
           <button class="btn btn-primary" id="googleLoginBtn" type="button">تسجيل الدخول بحساب Google</button>
           <button class="btn btn-soft btn-sm" id="backToWelcomeBtn" type="button">العودة لشاشة الترحيب</button>
@@ -851,8 +871,8 @@
         <button class="nav-item-btn active" data-nav="main" type="button">
           <span>الرئيسية والإعلانات</span>
         </button>
-        <button class="nav-item-btn" data-nav="lessons" type="button">
-          <span>المحاضرات والدروس</span>
+        <button class="nav-item-btn" data-nav="courses" type="button">
+          <span>الكورسات</span>
         </button>
         <button class="nav-item-btn" data-nav="exams" type="button">
           <span>الاختبارات</span>
@@ -924,16 +944,16 @@
               <input id="promoImageUrlInput" type="url" placeholder="https://..." />
             </div>
             <div class="form-group">
-              <label for="promoImageFileInput">أو اختر صورة من جهازك (اختياري)</label>
+              <label for="promoImageFileInput">أو اختر صورة صغيرة من جهازك (اختياري)</label>
               <input id="promoImageFileInput" type="file" accept="image/*" />
             </div>
             <button class="btn btn-primary btn-sm" type="submit">نشر الإعلان في الرئيسية</button>
           </form>
 
           <form id="addLessonForm" style="margin-bottom: 18px; padding-bottom: 14px; border-bottom: 1px solid var(--border);">
-            <h3 style="font-size: 1rem; margin-bottom: 10px;">إضافة درس أو محاضرة</h3>
+            <h3 style="font-size: 1rem; margin-bottom: 10px;">إضافة درس أو محاضرة للكورسات</h3>
             <div class="form-group">
-              <label for="lessonTitleInput">عنوان الدرس</label>
+              <label for="lessonTitleInput">عنوان الدرس أو الكورس</label>
               <input id="lessonTitleInput" type="text" placeholder="مثال: شرح المحاضرة الأولى" required />
             </div>
             <div class="form-group">
@@ -944,7 +964,7 @@
               <label for="lessonUrlInput">رابط المحاضرة (يوتيوب أو فيديو)</label>
               <input id="lessonUrlInput" type="url" placeholder="https://..." />
             </div>
-            <button class="btn btn-primary btn-sm" type="submit">نشر الدرس للمرحلة</button>
+            <button class="btn btn-primary btn-sm" type="submit">نشر الدرس للكورسات</button>
           </form>
 
           <form id="addExamForm">
@@ -970,15 +990,15 @@
         <section class="card" id="announcementsSection">
           <div class="card-header">
             <h2 id="announcementsHeading">إعلانات الكورسات</h2>
-            <span class="badge" id="announcementsCountBadge">0 إعلان</span>
+            <span class="badge-warm" id="announcementsCountBadge">0 إعلان</span>
           </div>
           <div class="promo-list" id="promoList"></div>
         </section>
 
-        <section class="card" id="lessonsSection">
+        <section class="card" id="coursesSection">
           <div class="card-header">
-            <h2 id="lessonsHeading">المحاضرات والدروس</h2>
-            <span class="badge" id="lessonsCountBadge">0 درس</span>
+            <h2 id="coursesHeading">الكورسات والمحاضرات</h2>
+            <span class="badge" id="coursesCountBadge">0 درس</span>
           </div>
           <div class="lesson-list" id="lessonList"></div>
         </section>
@@ -1156,8 +1176,8 @@
       }
     };
 
-    const CONTENT_STORAGE_KEY = "bastatahalk_omar_salem_content_v14";
-    const PROGRESS_STORAGE_KEY = "bastatahalk_omar_salem_progress_v14";
+    const CONTENT_STORAGE_KEY = "bastatahalk_omar_salem_content_v15";
+    const PROGRESS_STORAGE_KEY = "bastatahalk_omar_salem_progress_v15";
 
     let currentStep = "welcome";
     let currentStage = null;
@@ -1702,7 +1722,7 @@
       e.preventDefault();
       if (!isControlUnlocked) return;
       const targetKey = adminTargetStageSelect.value;
-      const tag = document.getElementById("promoTagInput").value.trim() || "إعلان الكورس";
+      const tag = document.getElementById("promoTagInput").value.trim() || "بداية الكورس";
       const title = document.getElementById("promoTitleInput").value.trim();
       const desc = document.getElementById("promoDescInput").value.trim() || "تابع تفاصيل الكورس والمواعيد هنا.";
       const urlInput = document.getElementById("promoImageUrlInput").value.trim();
@@ -1757,7 +1777,7 @@
       currentStage = targetKey;
       renderPlatform();
       if (res.ok) {
-        showControlNotice("تم نشر الدرس لطلاب " + platformContent[targetKey].label + " على Firestore.");
+        showControlNotice("تم نشر الدرس للكورسات لطلاب " + platformContent[targetKey].label + " على Firestore.");
       } else {
         showControlNotice("تم حفظ الدرس محلياً؛ فعّل Firestore Database في وضع الاختبار ليظهر للجميع.", true);
       }
@@ -1829,21 +1849,21 @@
 
     function applySectionVisibility() {
       const announcementsSec = document.getElementById("announcementsSection");
-      const lessonsSec = document.getElementById("lessonsSection");
+      const coursesSec = document.getElementById("coursesSection");
       const examsSec = document.getElementById("examsSection");
       const forumSec = document.getElementById("forumSection");
 
       announcementsSec.classList.add("hidden");
-      lessonsSec.classList.add("hidden");
+      coursesSec.classList.add("hidden");
       examsSec.classList.add("hidden");
       forumSec.classList.add("hidden");
 
       if (activeNavTab === "main") {
         announcementsSec.classList.remove("hidden");
-        lessonsSec.classList.remove("hidden");
+        coursesSec.classList.remove("hidden");
         examsSec.classList.remove("hidden");
-      } else if (activeNavTab === "lessons") {
-        lessonsSec.classList.remove("hidden");
+      } else if (activeNavTab === "courses") {
+        coursesSec.classList.remove("hidden");
       } else if (activeNavTab === "exams") {
         examsSec.classList.remove("hidden");
       } else if (activeNavTab === "forum") {
@@ -1884,12 +1904,12 @@
 
       document.getElementById("controlPanelHeading").textContent = "التحكم في المنصة — " + stageObj.label;
       document.getElementById("announcementsHeading").textContent = "إعلانات الكورسات — " + stageObj.label;
-      document.getElementById("lessonsHeading").textContent = "المحاضرات والدروس — " + stageObj.label;
+      document.getElementById("coursesHeading").textContent = "الكورسات والمحاضرات — " + stageObj.label;
       document.getElementById("examsHeading").textContent = "الاختبارات — " + stageObj.label;
       document.getElementById("forumHeading").textContent = "منتدى الطلاب — " + stageObj.label;
 
       document.getElementById("announcementsCountBadge").textContent = stageObj.announcements.length + " إعلان";
-      document.getElementById("lessonsCountBadge").textContent = stageObj.lessons.length + " درس";
+      document.getElementById("coursesCountBadge").textContent = stageObj.lessons.length + " درس";
       document.getElementById("examsCountBadge").textContent = stageObj.exams.length + " اختبار";
       document.getElementById("forumCountBadge").textContent = stageObj.forumPosts.length + " سؤال";
 
@@ -1917,8 +1937,8 @@
         h3.textContent = promo.title;
 
         const tagSpan = document.createElement("span");
-        tagSpan.className = "badge";
-        tagSpan.textContent = promo.tag || "إعلان";
+        tagSpan.className = "badge-warm";
+        tagSpan.textContent = promo.tag || "بداية الكورس";
 
         top.appendChild(h3);
         top.appendChild(tagSpan);
