@@ -257,13 +257,13 @@
       border-radius: 999px;
       border: none;
       background: var(--border);
-      opacity: 0.35;
+      opacity: 0.12;
       cursor: pointer;
       padding: 0;
     }
 
     .stealth-trigger:hover {
-      opacity: 0.8;
+      opacity: 0.45;
       background: var(--accent);
     }
 
@@ -325,47 +325,6 @@
       padding: 7px 12px;
       font-size: 0.84rem;
       border-radius: 10px;
-    }
-
-    .stages-bar {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 12px;
-      margin-bottom: 22px;
-    }
-
-    .stage-tab {
-      background: var(--surface);
-      border: 2px solid var(--border);
-      border-radius: 14px;
-      padding: 14px 16px;
-      text-align: right;
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-
-    .stage-tab .stage-title {
-      display: block;
-      font-weight: 800;
-      font-size: 1.02rem;
-      color: var(--text);
-    }
-
-    .stage-tab .stage-sub {
-      display: block;
-      font-size: 0.82rem;
-      color: var(--muted);
-      margin-top: 2px;
-    }
-
-    .stage-tab.active {
-      border-color: var(--accent);
-      background: var(--accent-soft);
-      box-shadow: var(--shadow);
-    }
-
-    .stage-tab.active .stage-title {
-      color: var(--accent);
     }
 
     .grid-main {
@@ -531,9 +490,6 @@
       .grid-main {
         grid-template-columns: 1fr;
       }
-      .stages-bar {
-        grid-template-columns: 1fr;
-      }
     }
   </style>
 </head>
@@ -583,9 +539,9 @@
   <section class="stage-screen hidden" id="stageSelectScreen">
     <div class="container" style="display: flex; justify-content: center;">
       <div class="gate-card">
-        <span class="gate-tag">تثبيت المرحلة الدراسية</span>
+        <span class="gate-tag">تحديد المرحلة الدراسية</span>
         <h1>اختر مرحلتك الدراسية</h1>
-        <p id="stagePickerUserSub">اختر مرحلتك الدراسية بعناية؛ سيتم ربط حسابك بها لعرض محتوى مرحلتك فقط.</p>
+        <p id="stagePickerUserSub">اختر مرحلتك الدراسية؛ سيتم تثبيتها على حسابك وعرض محتواها فقط.</p>
         <div class="stage-picker-grid">
           <button class="stage-pick-btn" data-pick-stage="prep3" type="button">
             <strong>تالتة إعدادي</strong>
@@ -624,21 +580,6 @@
 
       <button class="stealth-trigger" id="stealthControlTrigger" type="button" aria-label="إدارة"></button>
     </header>
-
-    <nav class="stages-bar hidden" id="adminStagesBar" aria-label="اختيار المرحلة الدراسية للتحكم">
-      <button class="stage-tab active" data-stage="prep3" type="button">
-        <span class="stage-title">تالتة إعدادي</span>
-        <span class="stage-sub">الشهادة الإعدادية</span>
-      </button>
-      <button class="stage-tab" data-stage="sec1" type="button">
-        <span class="stage-title">أولى ثانوي</span>
-        <span class="stage-sub">الصف الأول الثانوي</span>
-      </button>
-      <button class="stage-tab" data-stage="sec2" type="button">
-        <span class="stage-title">تانية ثانوي</span>
-        <span class="stage-sub">الصف الثاني الثانوي</span>
-      </button>
-    </nav>
 
     <main class="grid-main">
       <div>
@@ -856,8 +797,8 @@
       }
     };
 
-    const CONTENT_STORAGE_KEY = "bastatahalk_omar_salem_content_v11";
-    const PROGRESS_STORAGE_KEY = "bastatahalk_omar_salem_progress_v11";
+    const CONTENT_STORAGE_KEY = "bastatahalk_omar_salem_content_v12";
+    const PROGRESS_STORAGE_KEY = "bastatahalk_omar_salem_progress_v12";
 
     let currentStep = "welcome";
     let currentStage = null;
@@ -1056,7 +997,7 @@
     function updateStagePickerText() {
       const label = currentUser ? currentUser.name : "حساب Google";
       document.getElementById("stagePickerUserSub").textContent =
-        "مرحباً " + label + " — اختر مرحلتك الدراسية ليتم تثبيتها وعرض محتواها فقط.";
+        "مرحباً " + label + " — حدد مرحلتك الدراسية ليتم تثبيتها وعرض محتواها فقط.";
     }
 
     function proceedAfterAuth() {
@@ -1234,7 +1175,6 @@
       lockedStudentStage = null;
       currentStage = null;
       isControlUnlocked = false;
-      document.getElementById("adminStagesBar").classList.add("hidden");
       document.getElementById("controlAuthCard").classList.add("hidden");
       document.getElementById("controlPanelCard").classList.add("hidden");
       setLoginMessage("", false);
@@ -1248,7 +1188,6 @@
     const controlPanelCard = document.getElementById("controlPanelCard");
     const controlAuthErrorBox = document.getElementById("controlAuthErrorBox");
     const adminTargetStageSelect = document.getElementById("adminTargetStageSelect");
-    const adminStagesBar = document.getElementById("adminStagesBar");
 
     document.getElementById("stealthControlTrigger").addEventListener("click", () => {
       controlAuthErrorBox.classList.add("hidden");
@@ -1279,7 +1218,6 @@
         controlAuthCard.classList.add("hidden");
         controlAuthErrorBox.classList.add("hidden");
         document.getElementById("controlPasswordInput").value = "";
-        adminStagesBar.classList.remove("hidden");
         controlPanelCard.classList.remove("hidden");
         renderPlatform();
       } else {
@@ -1290,7 +1228,6 @@
 
     document.getElementById("lockControlBtn").addEventListener("click", () => {
       isControlUnlocked = false;
-      adminStagesBar.classList.add("hidden");
       controlPanelCard.classList.add("hidden");
       if (lockedStudentStage) {
         currentStage = lockedStudentStage;
@@ -1375,19 +1312,6 @@
       }
     });
 
-    const stageTabs = document.querySelectorAll(".stage-tab");
-    stageTabs.forEach((tab) => {
-      tab.addEventListener("click", () => {
-        if (!isControlUnlocked) return;
-        currentStage = tab.dataset.stage;
-        adminTargetStage = currentStage;
-        adminTargetStageSelect.value = adminTargetStage;
-        activeExam = null;
-        document.getElementById("examPanel").classList.add("hidden");
-        renderPlatform();
-      });
-    });
-
     function renderPlatform() {
       const activeKey = VALID_STAGES.includes(currentStage)
         ? currentStage
@@ -1400,20 +1324,18 @@
       const prog = getCurrentUserProgress();
 
       document.body.setAttribute("data-stage", activeKey);
-      adminStagesBar.classList.toggle("hidden", !isControlUnlocked);
-      stageTabs.forEach((t) => t.classList.toggle("active", t.dataset.stage === activeKey));
       adminTargetStageSelect.value = activeKey;
 
       document.getElementById("accountName").textContent = currentUser ? currentUser.name : "حساب الطالب";
       document.getElementById("accountProgress").textContent =
-        "تم تسجيل الدخول بنجاح | المرحلة المثبتة: " + stageObj.label;
+        "تم تسجيل الدخول بنجاح | المرحلة: " + stageObj.label;
 
       document.getElementById("currentStageBadge").textContent = stageObj.label;
       document.getElementById("controlPanelHeading").textContent = "التحكم في المنصة — " + stageObj.label;
       document.getElementById("studentSummaryText").textContent =
         "تم تسجيل الدخول بنجاح بحساب " +
         (currentUser && currentUser.email ? currentUser.email : currentUser ? currentUser.name : "Google") +
-        " — المرحلة المثبتة: " +
+        " — المرحلة: " +
         stageObj.label +
         " | الدروس المفتوحة: " +
         prog.openedLessons.length +
