@@ -538,7 +538,6 @@
   </style>
 </head>
 <body data-stage="prep3">
-  <!-- 1) شاشة الترحيب -->
   <section class="stage-screen" id="welcomeScreen">
     <div class="container" style="display: flex; justify-content: center;">
       <div class="gate-card">
@@ -552,7 +551,6 @@
     </div>
   </section>
 
-  <!-- 2) شاشة التحميل -->
   <section class="stage-screen hidden" id="loadingScreen">
     <div class="container" style="display: flex; justify-content: center;">
       <div class="gate-card">
@@ -567,7 +565,6 @@
     </div>
   </section>
 
-  <!-- 3) صفحة تسجيل الدخول -->
   <section class="stage-screen hidden" id="loginScreen">
     <div class="container" style="display: flex; justify-content: center;">
       <div class="gate-card">
@@ -583,7 +580,6 @@
     </div>
   </section>
 
-  <!-- 4) شاشة تحديد المرحلة الدراسية بعد اختيار الحساب -->
   <section class="stage-screen hidden" id="stageSelectScreen">
     <div class="container" style="display: flex; justify-content: center;">
       <div class="gate-card">
@@ -609,7 +605,6 @@
     </div>
   </section>
 
-  <!-- 5) المنصة الرئيسية -->
   <div class="container hidden" id="platformApp">
     <header>
       <div class="brand">
@@ -778,12 +773,12 @@
     } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
 
     const firebaseConfig = {
-      apiKey: "AIzaSyAHpHeVoU-GtoWH-4K1GWT8uqfIe80",
+      apiKey: "AIzaSyAHpHeVoU-GtOwH-4K1GWT8uqfIe80WcLM",
       authDomain: "omar-salem-1a521.firebaseapp.com",
       projectId: "omar-salem-1a521",
       storageBucket: "omar-salem-1a521.firebasestorage.app",
       messagingSenderId: "926918842315",
-      appId: "1:926918842315:web:3d38972262a2e849a",
+      appId: "1:926918842315:web:3d38972262a2e849a8484e",
       measurementId: "G-R2NQ1W7QED"
     };
 
@@ -1129,13 +1124,7 @@
       })
       .catch((err) => {
         if (err && err.code && err.code !== "auth/no-auth-event") {
-          const isApiKeyErr = String(err.code).includes("api-key");
-          setLoginMessage(
-            isApiKeyErr
-              ? "مفتاح apiKey في firebaseConfig يحتاج نسخه كاملاً من إعدادات التطبيق في Firebase."
-              : err.message || err.code,
-            true
-          );
+          setLoginMessage(err.message || err.code, true);
         }
       });
 
@@ -1195,13 +1184,7 @@
           setLoginMessage("تم إغلاق نافذة تسجيل الدخول قبل إتمام العملية.", true);
         } else {
           const errMsg = (popupError && (popupError.code || popupError.message)) || "حاول مرة أخرى";
-          const isApiKeyErr = String(errMsg).toLowerCase().includes("api-key");
-          setLoginMessage(
-            isApiKeyErr
-              ? "مفتاح apiKey في firebaseConfig ناقص؛ انسخه كاملاً من إعدادات التطبيق في Firebase."
-              : "تعذر تسجيل الدخول: " + errMsg,
-            true
-          );
+          setLoginMessage("تعذر تسجيل الدخول: " + errMsg, true);
         }
       }
     });
