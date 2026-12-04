@@ -9,37 +9,37 @@
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #f4f7fb;
+      --bg: #f3f6fc;
       --surface: #ffffff;
-      --surface-soft: #eef2f7;
+      --surface-soft: #eef3fa;
       --text: #0f172a;
-      --muted: #526071;
-      --border: #dce3ec;
+      --muted: #556478;
+      --border: #dde5f0;
       --accent: #1d4ed8;
-      --accent-soft: #eff6ff;
+      --accent-soft: #eaf1ff;
       --accent-contrast: #ffffff;
       --success: #0f766e;
       --danger: #b91c1c;
-      --shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
+      --shadow: 0 14px 34px rgba(15, 23, 42, 0.08);
       --radius: 18px;
     }
 
     body[data-stage="prep3"] {
       --accent: #0284c7;
       --accent-soft: #e0f2fe;
-      --bg: #f2f9fd;
+      --bg: #f1f9fe;
     }
 
     body[data-stage="sec1"] {
       --accent: #4f46e5;
       --accent-soft: #eef2ff;
-      --bg: #f5f6fe;
+      --bg: #f4f5fe;
     }
 
     body[data-stage="sec2"] {
       --accent: #0f766e;
       --accent-soft: #ccfbf1;
-      --bg: #f2fbf9;
+      --bg: #f1fbf9;
     }
 
     * {
@@ -58,7 +58,7 @@
     }
 
     .container {
-      max-width: 1140px;
+      max-width: 1180px;
       margin: 0 auto;
       padding: 20px;
     }
@@ -196,56 +196,119 @@
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
+      gap: 14px;
       margin-bottom: 22px;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
     }
 
     .brand h2 {
       font-size: 1.4rem;
       font-weight: 800;
       color: var(--accent);
-      line-height: 1.3;
+      line-height: 1.25;
     }
 
     .brand p {
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       color: var(--muted);
       font-weight: 600;
     }
 
     .header-actions {
+      position: relative;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       gap: 10px;
     }
 
-    .account-box {
+    .account-chip {
       background: var(--accent-soft);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 10px 14px;
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      min-width: 220px;
-    }
-
-    .account-meta {
+      padding: 8px 14px;
+      cursor: pointer;
       display: flex;
       flex-direction: column;
-      font-size: 0.85rem;
+      align-items: flex-start;
+      gap: 1px;
+      transition: all 0.18s ease;
     }
 
-    .account-name {
+    .account-chip:hover {
+      border-color: var(--accent);
+    }
+
+    .account-chip-name {
+      font-size: 0.88rem;
       font-weight: 800;
       color: var(--text);
     }
 
-    .account-progress {
-      color: var(--accent);
+    .account-chip-sub {
+      font-size: 0.76rem;
       font-weight: 700;
-      font-size: 0.8rem;
+      color: var(--accent);
+    }
+
+    .account-popover {
+      position: absolute;
+      top: calc(100% + 10px);
+      right: 0;
+      width: 310px;
+      max-width: 92vw;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+      z-index: 40;
+    }
+
+    .account-popover h3 {
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    .account-popover-email {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 12px;
+      word-break: break-all;
+    }
+
+    .stat-mini-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .stat-mini-box {
+      background: var(--surface-soft);
+      border-radius: 12px;
+      padding: 10px;
+      text-align: center;
+    }
+
+    .stat-mini-box strong {
+      display: block;
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .stat-mini-box span {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 700;
     }
 
     .stealth-trigger {
@@ -278,7 +341,7 @@
     .btn {
       border: 1px solid transparent;
       border-radius: 12px;
-      padding: 11px 18px;
+      padding: 10px 16px;
       font-weight: 700;
       cursor: pointer;
       transition: all 0.18s ease;
@@ -327,11 +390,94 @@
       border-radius: 10px;
     }
 
-    .grid-main {
+    .workspace-layout {
       display: grid;
-      grid-template-columns: 1.5fr 1fr;
-      gap: 20px;
+      grid-template-columns: 255px 1fr;
+      gap: 22px;
       align-items: start;
+    }
+
+    .sidebar-nav {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      position: sticky;
+      top: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      z-index: 30;
+    }
+
+    .sidebar-label {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--muted);
+      padding: 4px 8px;
+    }
+
+    .nav-item-btn {
+      width: 100%;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 12px;
+      padding: 10px 12px;
+      text-align: right;
+      font-weight: 700;
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: all 0.16s ease;
+    }
+
+    .nav-item-btn:hover {
+      background: var(--surface-soft);
+    }
+
+    .nav-item-btn.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: var(--border);
+    }
+
+    .sidebar-divider {
+      height: 1px;
+      background: var(--border);
+      margin: 6px 0;
+    }
+
+    .sidebar-support-box {
+      background: var(--surface-soft);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .sidebar-support-box p {
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .sidebar-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.35);
+      z-index: 25;
+    }
+
+    .desktop-only {
+      display: inline-flex;
+    }
+
+    .mobile-only {
+      display: none;
     }
 
     .card {
@@ -403,20 +549,19 @@
       border: 1px solid var(--border);
       border-radius: 16px;
       overflow: hidden;
-      background: var(--surface-soft);
+      background: var(--surface);
     }
 
     .promo-card img {
       width: 100%;
-      max-height: 240px;
+      max-height: 250px;
       object-fit: cover;
       display: block;
-      background: var(--surface);
+      background: var(--surface-soft);
     }
 
     .promo-body {
       padding: 14px 16px;
-      background: var(--surface);
     }
 
     .promo-top {
@@ -543,18 +688,6 @@
       background: var(--surface);
     }
 
-    .support-box {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .support-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
     .notice-box {
       margin-top: 12px;
       padding: 10px 14px;
@@ -574,9 +707,33 @@
       display: none !important;
     }
 
-    @media (max-width: 860px) {
-      .grid-main {
+    @media (max-width: 900px) {
+      .workspace-layout {
         grid-template-columns: 1fr;
+      }
+
+      .desktop-only {
+        display: none !important;
+      }
+
+      .mobile-only {
+        display: inline-flex;
+      }
+
+      .sidebar-nav {
+        position: fixed;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        width: 270px;
+        max-width: 84vw;
+        border-radius: 0;
+        overflow-y: auto;
+        z-index: 50;
+      }
+
+      .sidebar-nav.mobile-closed {
+        display: none;
       }
     }
   </style>
@@ -651,75 +808,68 @@
 
   <div class="container hidden" id="platformApp">
     <header>
-      <div class="brand">
-        <h2>بسطتهالك</h2>
-        <p>منصة دكتور عمر سالم التعليمية</p>
+      <div class="brand-row">
+        <button class="btn btn-outline btn-sm mobile-only" id="mobileMenuBtn" type="button">القائمة</button>
+        <div class="brand">
+          <h2>بسطتهالك</h2>
+          <p>منصة دكتور عمر سالم التعليمية</p>
+        </div>
       </div>
 
       <div class="header-actions">
-        <div class="account-box" id="accountBox">
-          <div class="account-meta">
-            <span class="account-name" id="accountName">حساب الطالب</span>
-            <span class="account-progress" id="accountProgress">تم تسجيل الدخول بنجاح</span>
+        <button class="account-chip" id="accountChipBtn" type="button" aria-expanded="false">
+          <span class="account-chip-name" id="accountChipName">حساب الطالب</span>
+          <span class="account-chip-sub" id="accountChipStage">عرض البيانات والتقدم</span>
+        </button>
+
+        <div class="account-popover hidden" id="accountPopover">
+          <h3 id="popoverStudentName">حساب الطالب</h3>
+          <div class="account-popover-email" id="popoverStudentEmail"></div>
+          <div class="stat-mini-grid">
+            <div class="stat-mini-box">
+              <strong id="popoverLessonsCount">0</strong>
+              <span>دروس مفتوحة</span>
+            </div>
+            <div class="stat-mini-box">
+              <strong id="popoverExamsCount">0</strong>
+              <span>اختبارات مسلمة</span>
+            </div>
           </div>
+          <div class="notice-box" id="popoverStageText" style="margin-top: 0; margin-bottom: 10px;"></div>
+          <button class="btn btn-outline btn-sm" id="logoutBtn" type="button" style="width: 100%;">تسجيل الخروج</button>
         </div>
-        <a class="btn btn-soft btn-sm" id="supportWhatsappTopBtn" href="https://wa.me/201147395295" target="_blank" rel="noopener noreferrer">الدعم الفني</a>
-        <button class="btn btn-outline btn-sm" id="logoutBtn" type="button">تسجيل الخروج</button>
       </div>
 
       <button class="stealth-trigger" id="stealthControlTrigger" type="button" aria-label="إدارة"></button>
     </header>
 
-    <main class="grid-main">
-      <div>
-        <section class="card" id="announcementsSection">
-          <div class="card-header">
-            <h2 id="announcementsHeading">إعلانات الكورسات والمواعيد</h2>
-            <span class="badge" id="announcementsCountBadge">0 إعلان</span>
-          </div>
-          <div class="promo-list" id="promoList"></div>
-        </section>
+    <div class="sidebar-backdrop hidden" id="sidebarBackdrop"></div>
 
-        <section class="card">
-          <div class="card-header">
-            <h2 id="lessonsHeading">المحاضرات والدروس</h2>
-            <span class="badge" id="lessonsCountBadge">0 درس</span>
-          </div>
-          <div class="lesson-list" id="lessonList"></div>
-        </section>
+    <div class="workspace-layout">
+      <aside class="sidebar-nav mobile-closed" id="sidebarNav" aria-label="القائمة الجانبية">
+        <span class="sidebar-label">أقسام المنصة</span>
+        <button class="nav-item-btn active" data-nav="main" type="button">
+          <span>الرئيسية والإعلانات</span>
+        </button>
+        <button class="nav-item-btn" data-nav="lessons" type="button">
+          <span>المحاضرات والدروس</span>
+        </button>
+        <button class="nav-item-btn" data-nav="exams" type="button">
+          <span>الاختبارات</span>
+        </button>
+        <button class="nav-item-btn" data-nav="forum" type="button">
+          <span>منتدى الطلاب</span>
+        </button>
 
-        <section class="card">
-          <div class="card-header">
-            <h2 id="examsHeading">الاختبارات</h2>
-            <span class="badge" id="examsCountBadge">0 اختبار</span>
-          </div>
-          <div class="exam-list" id="examList"></div>
+        <div class="sidebar-divider"></div>
 
-          <div class="exam-panel hidden" id="examPanel">
-            <h3 id="activeExamTitle" style="margin-bottom: 12px;"></h3>
-            <div id="examQuestionsContainer"></div>
-            <button class="btn btn-primary" id="submitExamBtn" type="button">تسليم الاختبار</button>
-            <div class="notice-box hidden" id="examConfirmationBox"></div>
-          </div>
-        </section>
-
-        <section class="card">
-          <div class="card-header">
-            <h2 id="forumHeading">منتدى أسئلة الطلاب</h2>
-            <span class="badge" id="forumCountBadge">0 سؤال</span>
-          </div>
-
-          <form id="addForumQuestionForm" style="margin-bottom: 16px; padding-bottom: 14px; border-bottom: 1px solid var(--border);">
-            <div class="form-group">
-              <label for="forumQuestionInput">اسأل سؤالاً في المنهج أو الكورس</label>
-              <textarea id="forumQuestionInput" rows="2" placeholder="اكتب سؤالك بوضوح ليراه زملاؤك وتجيب عليه الإدارة..." required></textarea>
-            </div>
-            <button class="btn btn-primary btn-sm" type="submit">نشر السؤال في المنتدى</button>
-          </form>
-
-          <div class="forum-list" id="forumList"></div>
-        </section>
-      </div>
+        <div class="sidebar-support-box">
+          <span class="sidebar-label" style="padding: 0;">الدعم الفني (01147395295)</span>
+          <p>تواصل مباشرة مع الدعم الفني في أي وقت.</p>
+          <a class="btn btn-primary btn-sm" id="sidebarWhatsappBtn" href="https://wa.me/201147395295" target="_blank" rel="noopener noreferrer">واتساب الدعم</a>
+          <a class="btn btn-outline btn-sm" href="tel:01147395295">اتصال هاتفي</a>
+        </div>
+      </aside>
 
       <div>
         <section class="card hidden" id="controlAuthCard">
@@ -756,35 +906,35 @@
           </div>
 
           <form id="addPromoForm" style="margin-bottom: 18px; padding-bottom: 14px; border-bottom: 1px solid var(--border);">
-            <h3 style="font-size: 1rem; margin-bottom: 10px;">نشر إعلان أو صورة بداية كورس</h3>
+            <h3 style="font-size: 1rem; margin-bottom: 10px;">نشر إعلان أو صورة بداية كورس في الرئيسية</h3>
             <div class="form-group">
-              <label for="promoTagInput">شارة الإعلان (مثال: بداية الكورس / قريباً)</label>
-              <input id="promoTagInput" type="text" placeholder="بداية الكورس التأسيسي" />
+              <label for="promoTagInput">شارة الإعلان</label>
+              <input id="promoTagInput" type="text" placeholder="مثال: بداية الكورس" />
             </div>
             <div class="form-group">
-              <label for="promoTitleInput">عنوان الكورس أو الإعلان</label>
-              <input id="promoTitleInput" type="text" placeholder="مثال: انطلاق كورس المراجعة والشرح مع د. عمر سالم" required />
+              <label for="promoTitleInput">عنوان الإعلان</label>
+              <input id="promoTitleInput" type="text" placeholder="مثال: بداية كورس التأسيس مع د. عمر سالم" required />
             </div>
             <div class="form-group">
               <label for="promoDescInput">تفاصيل أو موعد النزول</label>
-              <input id="promoDescInput" type="text" placeholder="مثال: المحاضرة الأولى تنزل يوم الجمعة الساعة 6 مساءً" />
+              <input id="promoDescInput" type="text" placeholder="مثال: التفاصيل والمواعيد هنا" />
             </div>
             <div class="form-group">
               <label for="promoImageUrlInput">رابط صورة الإعلان (اختياري)</label>
               <input id="promoImageUrlInput" type="url" placeholder="https://..." />
             </div>
             <div class="form-group">
-              <label for="promoImageFileInput">أو اختر صورة صغيرة من جهازك (اختياري)</label>
+              <label for="promoImageFileInput">أو اختر صورة من جهازك (اختياري)</label>
               <input id="promoImageFileInput" type="file" accept="image/*" />
             </div>
-            <button class="btn btn-primary btn-sm" type="submit">نشر الإعلان للمرحلة</button>
+            <button class="btn btn-primary btn-sm" type="submit">نشر الإعلان في الرئيسية</button>
           </form>
 
           <form id="addLessonForm" style="margin-bottom: 18px; padding-bottom: 14px; border-bottom: 1px solid var(--border);">
             <h3 style="font-size: 1rem; margin-bottom: 10px;">إضافة درس أو محاضرة</h3>
             <div class="form-group">
               <label for="lessonTitleInput">عنوان الدرس</label>
-              <input id="lessonTitleInput" type="text" placeholder="مثال: شرح القوى والأسس" required />
+              <input id="lessonTitleInput" type="text" placeholder="مثال: شرح المحاضرة الأولى" required />
             </div>
             <div class="form-group">
               <label for="lessonNotesInput">ملاحظات أو وصف مختصر</label>
@@ -801,7 +951,7 @@
             <h3 style="font-size: 1rem; margin-bottom: 10px;">إضافة اختبار سريع</h3>
             <div class="form-group">
               <label for="examTitleInput">عنوان الاختبار</label>
-              <input id="examTitleInput" type="text" placeholder="مثال: اختبار على الدرس الأول" required />
+              <input id="examTitleInput" type="text" placeholder="مثال: اختبار على المحاضرة الأولى" required />
             </div>
             <div class="form-group">
               <label for="examQuestionInput">نص السؤال</label>
@@ -817,33 +967,55 @@
           <div class="notice-box hidden" id="controlStatusBox"></div>
         </section>
 
-        <section class="card">
+        <section class="card" id="announcementsSection">
           <div class="card-header">
-            <h2>بيانات الحساب والتقدم</h2>
-            <span class="badge" id="currentStageBadge">تالتة إعدادي</span>
+            <h2 id="announcementsHeading">إعلانات الكورسات</h2>
+            <span class="badge" id="announcementsCountBadge">0 إعلان</span>
           </div>
-          <p id="studentSummaryText" style="font-size: 0.92rem; color: var(--muted);">
-            تم تسجيل الدخول بنجاح.
-          </p>
+          <div class="promo-list" id="promoList"></div>
         </section>
 
-        <section class="card">
+        <section class="card" id="lessonsSection">
           <div class="card-header">
-            <h2>التواصل مع الدعم الفني</h2>
-            <span class="badge">01147395295</span>
+            <h2 id="lessonsHeading">المحاضرات والدروس</h2>
+            <span class="badge" id="lessonsCountBadge">0 درس</span>
           </div>
-          <div class="support-box">
-            <p style="font-size: 0.9rem; color: var(--muted);">
-              واجهتك مشكلة في الدخول أو محتوى المرحلة أو الاختبارات؟ تواصل مباشرة مع الدعم الفني:
-            </p>
-            <div class="support-actions">
-              <a class="btn btn-primary btn-sm" id="supportWhatsappBtn" href="https://wa.me/201147395295" target="_blank" rel="noopener noreferrer">واتساب الدعم الفني</a>
-              <a class="btn btn-outline btn-sm" href="tel:01147395295">اتصال هاتفي</a>
-            </div>
+          <div class="lesson-list" id="lessonList"></div>
+        </section>
+
+        <section class="card" id="examsSection">
+          <div class="card-header">
+            <h2 id="examsHeading">الاختبارات</h2>
+            <span class="badge" id="examsCountBadge">0 اختبار</span>
+          </div>
+          <div class="exam-list" id="examList"></div>
+
+          <div class="exam-panel hidden" id="examPanel">
+            <h3 id="activeExamTitle" style="margin-bottom: 12px;"></h3>
+            <div id="examQuestionsContainer"></div>
+            <button class="btn btn-primary" id="submitExamBtn" type="button">تسليم الاختبار</button>
+            <div class="notice-box hidden" id="examConfirmationBox"></div>
           </div>
         </section>
+
+        <section class="card" id="forumSection">
+          <div class="card-header">
+            <h2 id="forumHeading">منتدى الطلاب</h2>
+            <span class="badge" id="forumCountBadge">0 سؤال</span>
+          </div>
+
+          <form id="addForumQuestionForm" style="margin-bottom: 16px; padding-bottom: 14px; border-bottom: 1px solid var(--border);">
+            <div class="form-group">
+              <label for="forumQuestionInput">اسأل سؤالاً في المنهج أو الكورس</label>
+              <textarea id="forumQuestionInput" rows="2" placeholder="اكتب سؤالك هنا..." required></textarea>
+            </div>
+            <button class="btn btn-primary btn-sm" type="submit">نشر السؤال</button>
+          </form>
+
+          <div class="forum-list" id="forumList"></div>
+        </section>
       </div>
-    </main>
+    </div>
   </div>
 
   <script type="module">
@@ -984,8 +1156,8 @@
       }
     };
 
-    const CONTENT_STORAGE_KEY = "bastatahalk_omar_salem_content_v13";
-    const PROGRESS_STORAGE_KEY = "bastatahalk_omar_salem_progress_v13";
+    const CONTENT_STORAGE_KEY = "bastatahalk_omar_salem_content_v14";
+    const PROGRESS_STORAGE_KEY = "bastatahalk_omar_salem_progress_v14";
 
     let currentStep = "welcome";
     let currentStage = null;
@@ -995,6 +1167,7 @@
     let activeExam = null;
     let loaderTimer = null;
     let isControlUnlocked = false;
+    let activeNavTab = "main";
     let platformContent = loadContentMap();
     let progressByUser = loadProgressMap();
 
@@ -1155,6 +1328,60 @@
     const loaderBarFill = document.getElementById("loaderBarFill");
     const loaderPercent = document.getElementById("loaderPercent");
     const loadingStepText = document.getElementById("loadingStepText");
+    const accountPopover = document.getElementById("accountPopover");
+    const accountChipBtn = document.getElementById("accountChipBtn");
+    const sidebarNav = document.getElementById("sidebarNav");
+    const sidebarBackdrop = document.getElementById("sidebarBackdrop");
+
+    function closeAccountPopover() {
+      accountPopover.classList.add("hidden");
+      accountChipBtn.setAttribute("aria-expanded", "false");
+    }
+
+    function closeMobileSidebar() {
+      sidebarNav.classList.add("mobile-closed");
+      sidebarBackdrop.classList.add("hidden");
+    }
+
+    accountChipBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const willOpen = accountPopover.classList.contains("hidden");
+      closeMobileSidebar();
+      if (willOpen) {
+        accountPopover.classList.remove("hidden");
+        accountChipBtn.setAttribute("aria-expanded", "true");
+      } else {
+        closeAccountPopover();
+      }
+    });
+
+    document.addEventListener("click", (e) => {
+      if (!accountPopover.contains(e.target) && !accountChipBtn.contains(e.target)) {
+        closeAccountPopover();
+      }
+    });
+
+    document.getElementById("mobileMenuBtn").addEventListener("click", (e) => {
+      e.stopPropagation();
+      closeAccountPopover();
+      const isClosed = sidebarNav.classList.contains("mobile-closed");
+      if (isClosed) {
+        sidebarNav.classList.remove("mobile-closed");
+        sidebarBackdrop.classList.remove("hidden");
+      } else {
+        closeMobileSidebar();
+      }
+    });
+
+    sidebarBackdrop.addEventListener("click", closeMobileSidebar);
+
+    document.querySelectorAll(".nav-item-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        activeNavTab = btn.dataset.nav || "main";
+        closeMobileSidebar();
+        renderPlatform();
+      });
+    });
 
     function setLoginMessage(msg, isError = false) {
       loginStatusText.classList.toggle("error", isError);
@@ -1163,6 +1390,8 @@
 
     function showStep(stepName) {
       currentStep = stepName;
+      closeAccountPopover();
+      closeMobileSidebar();
       welcomeScreen.classList.add("hidden");
       loadingScreen.classList.add("hidden");
       loginScreen.classList.add("hidden");
@@ -1193,6 +1422,7 @@
       if (lockedStudentStage && VALID_STAGES.includes(lockedStudentStage)) {
         currentStage = lockedStudentStage;
         adminTargetStage = lockedStudentStage;
+        activeNavTab = "main";
         showStep("platform");
         renderPlatform();
       } else {
@@ -1253,6 +1483,7 @@
         lockedStudentStage = chosen;
         currentStage = chosen;
         adminTargetStage = chosen;
+        activeNavTab = "main";
         const prog = getCurrentUserProgress();
         prog.lockedStage = chosen;
         saveProgressMap();
@@ -1364,6 +1595,7 @@
       lockedStudentStage = null;
       currentStage = null;
       isControlUnlocked = false;
+      activeNavTab = "main";
       document.getElementById("controlAuthCard").classList.add("hidden");
       document.getElementById("controlPanelCard").classList.add("hidden");
       setLoginMessage("", false);
@@ -1380,6 +1612,8 @@
 
     document.getElementById("stealthControlTrigger").addEventListener("click", () => {
       controlAuthErrorBox.classList.add("hidden");
+      closeAccountPopover();
+      closeMobileSidebar();
       if (isControlUnlocked) {
         adminTargetStageSelect.value = adminTargetStage;
         controlPanelCard.classList.toggle("hidden");
@@ -1493,9 +1727,10 @@
       const res = await syncContentToCloud();
       e.target.reset();
       currentStage = targetKey;
+      activeNavTab = "main";
       renderPlatform();
       if (res.ok) {
-        showControlNotice("تم نشر الإعلان لطلاب " + platformContent[targetKey].label + " على Firestore.");
+        showControlNotice("تم نشر الإعلان في الرئيسية لطلاب " + platformContent[targetKey].label + " على Firestore.");
       } else {
         showControlNotice("تم حفظ الإعلان محلياً؛ تحقق من صلاحيات Firestore.", true);
       }
@@ -1589,9 +1824,35 @@
       const text = encodeURIComponent(
         "مرحباً بالدعم الفني (" + SUPPORT_PHONE + ")، أنا " + studentName + " من مرحلة " + stageLabel + "."
       );
-      const waUrl = SUPPORT_WA_BASE + "?text=" + text;
-      document.getElementById("supportWhatsappTopBtn").href = waUrl;
-      document.getElementById("supportWhatsappBtn").href = waUrl;
+      document.getElementById("sidebarWhatsappBtn").href = SUPPORT_WA_BASE + "?text=" + text;
+    }
+
+    function applySectionVisibility() {
+      const announcementsSec = document.getElementById("announcementsSection");
+      const lessonsSec = document.getElementById("lessonsSection");
+      const examsSec = document.getElementById("examsSection");
+      const forumSec = document.getElementById("forumSection");
+
+      announcementsSec.classList.add("hidden");
+      lessonsSec.classList.add("hidden");
+      examsSec.classList.add("hidden");
+      forumSec.classList.add("hidden");
+
+      if (activeNavTab === "main") {
+        announcementsSec.classList.remove("hidden");
+        lessonsSec.classList.remove("hidden");
+        examsSec.classList.remove("hidden");
+      } else if (activeNavTab === "lessons") {
+        lessonsSec.classList.remove("hidden");
+      } else if (activeNavTab === "exams") {
+        examsSec.classList.remove("hidden");
+      } else if (activeNavTab === "forum") {
+        forumSec.classList.remove("hidden");
+      }
+
+      document.querySelectorAll(".nav-item-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.nav === activeNavTab);
+      });
     }
 
     function renderPlatform() {
@@ -1608,27 +1869,24 @@
       document.body.setAttribute("data-stage", activeKey);
       adminTargetStageSelect.value = activeKey;
       updateSupportLinks(stageObj.label);
+      applySectionVisibility();
 
-      document.getElementById("accountName").textContent = currentUser ? currentUser.name : "حساب الطالب";
-      document.getElementById("accountProgress").textContent =
-        "تم تسجيل الدخول بنجاح | المرحلة: " + stageObj.label;
+      const studentDisplayName = currentUser ? currentUser.name : "حساب الطالب";
+      document.getElementById("accountChipName").textContent = studentDisplayName;
+      document.getElementById("accountChipStage").textContent = stageObj.label + " • الحساب والتقدم";
 
-      document.getElementById("currentStageBadge").textContent = stageObj.label;
+      document.getElementById("popoverStudentName").textContent = studentDisplayName;
+      document.getElementById("popoverStudentEmail").textContent =
+        currentUser && currentUser.email ? currentUser.email : "حساب Google";
+      document.getElementById("popoverLessonsCount").textContent = String(prog.openedLessons.length);
+      document.getElementById("popoverExamsCount").textContent = String(prog.submittedExams.length);
+      document.getElementById("popoverStageText").textContent = "المرحلة المثبتة: " + stageObj.label;
+
       document.getElementById("controlPanelHeading").textContent = "التحكم في المنصة — " + stageObj.label;
-      document.getElementById("studentSummaryText").textContent =
-        "تم تسجيل الدخول بنجاح بحساب " +
-        (currentUser && currentUser.email ? currentUser.email : currentUser ? currentUser.name : "Google") +
-        " — المرحلة: " +
-        stageObj.label +
-        " | الدروس المفتوحة: " +
-        prog.openedLessons.length +
-        " | الاختبارات المسلّمة: " +
-        prog.submittedExams.length;
-
       document.getElementById("announcementsHeading").textContent = "إعلانات الكورسات — " + stageObj.label;
       document.getElementById("lessonsHeading").textContent = "المحاضرات والدروس — " + stageObj.label;
       document.getElementById("examsHeading").textContent = "الاختبارات — " + stageObj.label;
-      document.getElementById("forumHeading").textContent = "منتدى أسئلة الطلاب — " + stageObj.label;
+      document.getElementById("forumHeading").textContent = "منتدى الطلاب — " + stageObj.label;
 
       document.getElementById("announcementsCountBadge").textContent = stageObj.announcements.length + " إعلان";
       document.getElementById("lessonsCountBadge").textContent = stageObj.lessons.length + " درس";
