@@ -58,7 +58,7 @@
     }
 
     .container {
-      max-width: 1120px;
+      max-width: 1140px;
       margin: 0 auto;
       padding: 20px;
     }
@@ -217,7 +217,7 @@
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
     }
 
     .account-box {
@@ -228,7 +228,7 @@
       display: flex;
       align-items: center;
       gap: 12px;
-      min-width: 230px;
+      min-width: 220px;
     }
 
     .account-meta {
@@ -329,7 +329,7 @@
 
     .grid-main {
       display: grid;
-      grid-template-columns: 1.45fr 1fr;
+      grid-template-columns: 1.5fr 1fr;
       gap: 20px;
       align-items: start;
     }
@@ -390,11 +390,52 @@
       color: var(--text);
     }
 
+    .promo-list,
     .lesson-list,
-    .exam-list {
+    .exam-list,
+    .forum-list {
       display: flex;
       flex-direction: column;
       gap: 12px;
+    }
+
+    .promo-card {
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      background: var(--surface-soft);
+    }
+
+    .promo-card img {
+      width: 100%;
+      max-height: 240px;
+      object-fit: cover;
+      display: block;
+      background: var(--surface);
+    }
+
+    .promo-body {
+      padding: 14px 16px;
+      background: var(--surface);
+    }
+
+    .promo-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .promo-top h3 {
+      font-size: 1.04rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .promo-body p {
+      font-size: 0.9rem;
+      color: var(--muted);
     }
 
     .item-row {
@@ -434,6 +475,41 @@
       gap: 8px;
     }
 
+    .forum-post {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      background: var(--surface);
+    }
+
+    .forum-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+      font-weight: 700;
+    }
+
+    .forum-question {
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+
+    .forum-reply-box {
+      background: var(--accent-soft);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 0.86rem;
+      color: var(--accent);
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
     .exam-panel {
       margin-top: 16px;
       border: 1px solid var(--border);
@@ -465,6 +541,18 @@
 
     .option-label:hover {
       background: var(--surface);
+    }
+
+    .support-box {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .support-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
     }
 
     .notice-box {
@@ -499,7 +587,7 @@
       <div class="gate-card">
         <span class="gate-tag">بسطتهالك</span>
         <h1>أهلاً بك في منصة الدكتور عمر سالم</h1>
-        <p>منصة تعليمية لشرح المناهج ومتابعة المحاضرات والاختبارات لطلاب تالتة إعدادي وأولى ثانوي وتانية ثانوي.</p>
+        <p>منصة تعليمية لشرح المناهج ومتابعة المحاضرات والاختبارات والمنتدى لطلاب تالتة إعدادي وأولى ثانوي وتانية ثانوي.</p>
         <div class="gate-actions">
           <button class="btn btn-primary" id="continueBtn" type="button">اضغط للمتابعة</button>
         </div>
@@ -526,7 +614,7 @@
       <div class="gate-card">
         <span class="gate-tag">تسجيل الدخول</span>
         <h1>تسجيل الدخول بحساب Google</h1>
-        <p>سجل الدخول بحسابك على Google ثم حدد مرحلتك الدراسية للوصول إلى محاضرات واختبارات مرحلتك فقط.</p>
+        <p>سجل الدخول بحسابك على Google ثم حدد مرحلتك الدراسية للوصول إلى محاضرات واختبارات ومنتدى مرحلتك فقط.</p>
         <div class="gate-actions">
           <button class="btn btn-primary" id="googleLoginBtn" type="button">تسجيل الدخول بحساب Google</button>
           <button class="btn btn-soft btn-sm" id="backToWelcomeBtn" type="button">العودة لشاشة الترحيب</button>
@@ -575,6 +663,7 @@
             <span class="account-progress" id="accountProgress">تم تسجيل الدخول بنجاح</span>
           </div>
         </div>
+        <a class="btn btn-soft btn-sm" id="supportWhatsappTopBtn" href="https://wa.me/201147395295" target="_blank" rel="noopener noreferrer">الدعم الفني</a>
         <button class="btn btn-outline btn-sm" id="logoutBtn" type="button">تسجيل الخروج</button>
       </div>
 
@@ -583,6 +672,14 @@
 
     <main class="grid-main">
       <div>
+        <section class="card" id="announcementsSection">
+          <div class="card-header">
+            <h2 id="announcementsHeading">إعلانات الكورسات والمواعيد</h2>
+            <span class="badge" id="announcementsCountBadge">0 إعلان</span>
+          </div>
+          <div class="promo-list" id="promoList"></div>
+        </section>
+
         <section class="card">
           <div class="card-header">
             <h2 id="lessonsHeading">المحاضرات والدروس</h2>
@@ -604,6 +701,23 @@
             <button class="btn btn-primary" id="submitExamBtn" type="button">تسليم الاختبار</button>
             <div class="notice-box hidden" id="examConfirmationBox"></div>
           </div>
+        </section>
+
+        <section class="card">
+          <div class="card-header">
+            <h2 id="forumHeading">منتدى أسئلة الطلاب</h2>
+            <span class="badge" id="forumCountBadge">0 سؤال</span>
+          </div>
+
+          <form id="addForumQuestionForm" style="margin-bottom: 16px; padding-bottom: 14px; border-bottom: 1px solid var(--border);">
+            <div class="form-group">
+              <label for="forumQuestionInput">اسأل سؤالاً في المنهج أو الكورس</label>
+              <textarea id="forumQuestionInput" rows="2" placeholder="اكتب سؤالك بوضوح ليراه زملاؤك وتجيب عليه الإدارة..." required></textarea>
+            </div>
+            <button class="btn btn-primary btn-sm" type="submit">نشر السؤال في المنتدى</button>
+          </form>
+
+          <div class="forum-list" id="forumList"></div>
         </section>
       </div>
 
@@ -640,6 +754,31 @@
               <option value="sec2">تانية ثانوي</option>
             </select>
           </div>
+
+          <form id="addPromoForm" style="margin-bottom: 18px; padding-bottom: 14px; border-bottom: 1px solid var(--border);">
+            <h3 style="font-size: 1rem; margin-bottom: 10px;">نشر إعلان أو صورة بداية كورس</h3>
+            <div class="form-group">
+              <label for="promoTagInput">شارة الإعلان (مثال: بداية الكورس / قريباً)</label>
+              <input id="promoTagInput" type="text" placeholder="بداية الكورس التأسيسي" />
+            </div>
+            <div class="form-group">
+              <label for="promoTitleInput">عنوان الكورس أو الإعلان</label>
+              <input id="promoTitleInput" type="text" placeholder="مثال: انطلاق كورس المراجعة والشرح مع د. عمر سالم" required />
+            </div>
+            <div class="form-group">
+              <label for="promoDescInput">تفاصيل أو موعد النزول</label>
+              <input id="promoDescInput" type="text" placeholder="مثال: المحاضرة الأولى تنزل يوم الجمعة الساعة 6 مساءً" />
+            </div>
+            <div class="form-group">
+              <label for="promoImageUrlInput">رابط صورة الإعلان (اختياري)</label>
+              <input id="promoImageUrlInput" type="url" placeholder="https://..." />
+            </div>
+            <div class="form-group">
+              <label for="promoImageFileInput">أو اختر صورة صغيرة من جهازك (اختياري)</label>
+              <input id="promoImageFileInput" type="file" accept="image/*" />
+            </div>
+            <button class="btn btn-primary btn-sm" type="submit">نشر الإعلان للمرحلة</button>
+          </form>
 
           <form id="addLessonForm" style="margin-bottom: 18px; padding-bottom: 14px; border-bottom: 1px solid var(--border);">
             <h3 style="font-size: 1rem; margin-bottom: 10px;">إضافة درس أو محاضرة</h3>
@@ -687,6 +826,22 @@
             تم تسجيل الدخول بنجاح.
           </p>
         </section>
+
+        <section class="card">
+          <div class="card-header">
+            <h2>التواصل مع الدعم الفني</h2>
+            <span class="badge">01147395295</span>
+          </div>
+          <div class="support-box">
+            <p style="font-size: 0.9rem; color: var(--muted);">
+              واجهتك مشكلة في الدخول أو محتوى المرحلة أو الاختبارات؟ تواصل مباشرة مع الدعم الفني:
+            </p>
+            <div class="support-actions">
+              <a class="btn btn-primary btn-sm" id="supportWhatsappBtn" href="https://wa.me/201147395295" target="_blank" rel="noopener noreferrer">واتساب الدعم الفني</a>
+              <a class="btn btn-outline btn-sm" href="tel:01147395295">اتصال هاتفي</a>
+            </div>
+          </div>
+        </section>
       </div>
     </main>
   </div>
@@ -723,11 +878,22 @@
     };
 
     const CONTROL_PANEL_PASSWORD = "omar2026";
+    const SUPPORT_PHONE = "01147395295";
+    const SUPPORT_WA_BASE = "https://wa.me/201147395295";
     const VALID_STAGES = ["prep3", "sec1", "sec2"];
 
     const INITIAL_CONTENT = {
       prep3: {
         label: "تالتة إعدادي",
+        announcements: [
+          {
+            id: "prep3-p1",
+            tag: "بداية الكورس",
+            title: "انطلاق كورس تالتة إعدادي مع د. عمر سالم",
+            desc: "تابع الإعلانات والمواعيد هنا أولاً بأول قبل نزول المحاضرات والاختبارات.",
+            imageUrl: ""
+          }
+        ],
         lessons: [
           {
             id: "prep3-l1",
@@ -747,10 +913,20 @@
               }
             ]
           }
-        ]
+        ],
+        forumPosts: []
       },
       sec1: {
         label: "أولى ثانوي",
+        announcements: [
+          {
+            id: "sec1-p1",
+            tag: "بداية الكورس",
+            title: "انطلاق كورس أولى ثانوي مع د. عمر سالم",
+            desc: "إعلانات بداية الكورس والمحاضرات الجديدة تظهر هنا فور نشرها.",
+            imageUrl: ""
+          }
+        ],
         lessons: [
           {
             id: "sec1-l1",
@@ -770,10 +946,20 @@
               }
             ]
           }
-        ]
+        ],
+        forumPosts: []
       },
       sec2: {
         label: "تانية ثانوي",
+        announcements: [
+          {
+            id: "sec2-p1",
+            tag: "بداية الكورس",
+            title: "انطلاق كورس تانية ثانوي مع د. عمر سالم",
+            desc: "إعلانات بداية الكورس وتفاصيل المحاضرات والاختبارات أولاً بأول.",
+            imageUrl: ""
+          }
+        ],
         lessons: [
           {
             id: "sec2-l1",
@@ -793,12 +979,13 @@
               }
             ]
           }
-        ]
+        ],
+        forumPosts: []
       }
     };
 
-    const CONTENT_STORAGE_KEY = "bastatahalk_omar_salem_content_v12";
-    const PROGRESS_STORAGE_KEY = "bastatahalk_omar_salem_progress_v12";
+    const CONTENT_STORAGE_KEY = "bastatahalk_omar_salem_content_v13";
+    const PROGRESS_STORAGE_KEY = "bastatahalk_omar_salem_progress_v13";
 
     let currentStep = "welcome";
     let currentStage = null;
@@ -822,8 +1009,10 @@
         if (stages[key]) {
           base[key] = {
             label: stages[key].label || base[key].label,
+            announcements: Array.isArray(stages[key].announcements) ? stages[key].announcements : base[key].announcements,
             lessons: Array.isArray(stages[key].lessons) ? stages[key].lessons : base[key].lessons,
-            exams: Array.isArray(stages[key].exams) ? stages[key].exams : base[key].exams
+            exams: Array.isArray(stages[key].exams) ? stages[key].exams : base[key].exams,
+            forumPosts: Array.isArray(stages[key].forumPosts) ? stages[key].forumPosts : base[key].forumPosts
           };
         }
       });
@@ -1251,6 +1440,67 @@
       box.classList.remove("hidden");
     }
 
+    function readCompressedImageFile(file) {
+      return new Promise((resolve) => {
+        if (!file) return resolve("");
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const maxW = 720;
+            const scale = img.width > maxW ? maxW / img.width : 1;
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL("image/jpeg", 0.72));
+          };
+          img.onerror = () => resolve(String(reader.result || ""));
+          img.src = String(reader.result || "");
+        };
+        reader.onerror = () => resolve("");
+        reader.readAsDataURL(file);
+      });
+    }
+
+    document.getElementById("addPromoForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!isControlUnlocked) return;
+      const targetKey = adminTargetStageSelect.value;
+      const tag = document.getElementById("promoTagInput").value.trim() || "إعلان الكورس";
+      const title = document.getElementById("promoTitleInput").value.trim();
+      const desc = document.getElementById("promoDescInput").value.trim() || "تابع تفاصيل الكورس والمواعيد هنا.";
+      const urlInput = document.getElementById("promoImageUrlInput").value.trim();
+      const fileInput = document.getElementById("promoImageFileInput");
+      const fileObj = fileInput && fileInput.files ? fileInput.files[0] : null;
+
+      if (!title) return;
+
+      let imageUrl = urlInput;
+      if (!imageUrl && fileObj) {
+        imageUrl = await readCompressedImageFile(fileObj);
+      }
+
+      platformContent[targetKey].announcements.unshift({
+        id: targetKey + "-p-" + Date.now(),
+        tag,
+        title,
+        desc,
+        imageUrl
+      });
+
+      const res = await syncContentToCloud();
+      e.target.reset();
+      currentStage = targetKey;
+      renderPlatform();
+      if (res.ok) {
+        showControlNotice("تم نشر الإعلان لطلاب " + platformContent[targetKey].label + " على Firestore.");
+      } else {
+        showControlNotice("تم حفظ الإعلان محلياً؛ تحقق من صلاحيات Firestore.", true);
+      }
+    });
+
     document.getElementById("addLessonForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       if (!isControlUnlocked) return;
@@ -1286,7 +1536,7 @@
       const qText = document.getElementById("examQuestionInput").value.trim();
       const rawOpts = document.getElementById("examOptionsInput").value.trim();
       const options = rawOpts
-        .split(",")
+        .split(/[,،]/)
         .map((s) => s.trim())
         .filter(Boolean);
 
@@ -1312,6 +1562,38 @@
       }
     });
 
+    document.getElementById("addForumQuestionForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const activeKey = VALID_STAGES.includes(currentStage) ? currentStage : lockedStudentStage || "prep3";
+      const qInput = document.getElementById("forumQuestionInput");
+      const questionText = qInput.value.trim();
+      if (!questionText) return;
+
+      const stageObj = platformContent[activeKey];
+      stageObj.forumPosts.unshift({
+        id: activeKey + "-q-" + Date.now(),
+        author: currentUser ? currentUser.name : "طالب",
+        uid: currentUser ? currentUser.uid : "guest",
+        question: questionText,
+        reply: "",
+        createdAt: new Date().toLocaleDateString("ar-EG")
+      });
+
+      qInput.value = "";
+      await syncContentToCloud();
+      renderPlatform();
+    });
+
+    function updateSupportLinks(stageLabel) {
+      const studentName = currentUser ? currentUser.name : "طالب";
+      const text = encodeURIComponent(
+        "مرحباً بالدعم الفني (" + SUPPORT_PHONE + ")، أنا " + studentName + " من مرحلة " + stageLabel + "."
+      );
+      const waUrl = SUPPORT_WA_BASE + "?text=" + text;
+      document.getElementById("supportWhatsappTopBtn").href = waUrl;
+      document.getElementById("supportWhatsappBtn").href = waUrl;
+    }
+
     function renderPlatform() {
       const activeKey = VALID_STAGES.includes(currentStage)
         ? currentStage
@@ -1325,6 +1607,7 @@
 
       document.body.setAttribute("data-stage", activeKey);
       adminTargetStageSelect.value = activeKey;
+      updateSupportLinks(stageObj.label);
 
       document.getElementById("accountName").textContent = currentUser ? currentUser.name : "حساب الطالب";
       document.getElementById("accountProgress").textContent =
@@ -1342,10 +1625,74 @@
         " | الاختبارات المسلّمة: " +
         prog.submittedExams.length;
 
+      document.getElementById("announcementsHeading").textContent = "إعلانات الكورسات — " + stageObj.label;
       document.getElementById("lessonsHeading").textContent = "المحاضرات والدروس — " + stageObj.label;
       document.getElementById("examsHeading").textContent = "الاختبارات — " + stageObj.label;
+      document.getElementById("forumHeading").textContent = "منتدى أسئلة الطلاب — " + stageObj.label;
+
+      document.getElementById("announcementsCountBadge").textContent = stageObj.announcements.length + " إعلان";
       document.getElementById("lessonsCountBadge").textContent = stageObj.lessons.length + " درس";
       document.getElementById("examsCountBadge").textContent = stageObj.exams.length + " اختبار";
+      document.getElementById("forumCountBadge").textContent = stageObj.forumPosts.length + " سؤال";
+
+      const promoList = document.getElementById("promoList");
+      promoList.innerHTML = "";
+
+      stageObj.announcements.forEach((promo) => {
+        const card = document.createElement("div");
+        card.className = "promo-card";
+
+        if (promo.imageUrl) {
+          const img = document.createElement("img");
+          img.src = promo.imageUrl;
+          img.alt = promo.title;
+          card.appendChild(img);
+        }
+
+        const body = document.createElement("div");
+        body.className = "promo-body";
+
+        const top = document.createElement("div");
+        top.className = "promo-top";
+
+        const h3 = document.createElement("h3");
+        h3.textContent = promo.title;
+
+        const tagSpan = document.createElement("span");
+        tagSpan.className = "badge";
+        tagSpan.textContent = promo.tag || "إعلان";
+
+        top.appendChild(h3);
+        top.appendChild(tagSpan);
+
+        const p = document.createElement("p");
+        p.textContent = promo.desc || "";
+
+        body.appendChild(top);
+        body.appendChild(p);
+
+        if (isControlUnlocked) {
+          const actions = document.createElement("div");
+          actions.className = "item-actions";
+          actions.style.marginTop = "10px";
+
+          const delPromoBtn = document.createElement("button");
+          delPromoBtn.className = "btn btn-danger btn-sm";
+          delPromoBtn.type = "button";
+          delPromoBtn.textContent = "حذف الإعلان";
+          delPromoBtn.addEventListener("click", async () => {
+            stageObj.announcements = stageObj.announcements.filter((item) => item.id !== promo.id);
+            await syncContentToCloud();
+            renderPlatform();
+          });
+
+          actions.appendChild(delPromoBtn);
+          body.appendChild(actions);
+        }
+
+        card.appendChild(body);
+        promoList.appendChild(card);
+      });
 
       const lessonList = document.getElementById("lessonList");
       lessonList.innerHTML = "";
@@ -1461,6 +1808,75 @@
         row.appendChild(actions);
         examList.appendChild(row);
       });
+
+      const forumList = document.getElementById("forumList");
+      forumList.innerHTML = "";
+
+      if (stageObj.forumPosts.length === 0) {
+        const emptyMsg = document.createElement("p");
+        emptyMsg.style.fontSize = "0.9rem";
+        emptyMsg.style.color = "var(--muted)";
+        emptyMsg.textContent = "لا توجد أسئلة منشورة في منتدى هذه المرحلة بعد.";
+        forumList.appendChild(emptyMsg);
+      } else {
+        stageObj.forumPosts.forEach((post) => {
+          const box = document.createElement("div");
+          box.className = "forum-post";
+
+          const meta = document.createElement("div");
+          meta.className = "forum-meta";
+          meta.textContent = post.author + (post.createdAt ? " • " + post.createdAt : "");
+
+          const qP = document.createElement("p");
+          qP.className = "forum-question";
+          qP.textContent = post.question;
+
+          box.appendChild(meta);
+          box.appendChild(qP);
+
+          if (post.reply) {
+            const rBox = document.createElement("div");
+            rBox.className = "forum-reply-box";
+            rBox.textContent = "رد الإدارة: " + post.reply;
+            box.appendChild(rBox);
+          }
+
+          if (isControlUnlocked) {
+            const adminBar = document.createElement("div");
+            adminBar.className = "item-actions";
+            adminBar.style.marginTop = "8px";
+
+            const replyBtn = document.createElement("button");
+            replyBtn.className = "btn btn-soft btn-sm";
+            replyBtn.type = "button";
+            replyBtn.textContent = post.reply ? "تعديل الرد" : "إضافة رد";
+            replyBtn.addEventListener("click", async () => {
+              const ans = window.prompt("اكتب رد الإدارة على السؤال:", post.reply || "");
+              if (ans !== null) {
+                post.reply = ans.trim();
+                await syncContentToCloud();
+                renderPlatform();
+              }
+            });
+
+            const delPostBtn = document.createElement("button");
+            delPostBtn.className = "btn btn-danger btn-sm";
+            delPostBtn.type = "button";
+            delPostBtn.textContent = "حذف السؤال";
+            delPostBtn.addEventListener("click", async () => {
+              stageObj.forumPosts = stageObj.forumPosts.filter((item) => item.id !== post.id);
+              await syncContentToCloud();
+              renderPlatform();
+            });
+
+            adminBar.appendChild(replyBtn);
+            adminBar.appendChild(delPostBtn);
+            box.appendChild(adminBar);
+          }
+
+          forumList.appendChild(box);
+        });
+      }
     }
 
     function openExam(examObj) {
