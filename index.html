@@ -421,7 +421,6 @@
     }
     .preview-box.active { display: block; }
 
-    /* الدردشة الخاصة */
     .chat-box {
       border: 1px solid var(--border);
       background: var(--ice);
@@ -461,7 +460,6 @@
       margin-top: 3px;
     }
 
-    /* محرر وبنك الأسئلة */
     .q-builder-item {
       border: 1px solid var(--border);
       background: var(--ice);
@@ -485,7 +483,6 @@
       .q-options-grid { grid-template-columns: 1fr; }
     }
 
-    /* شاشة حل الاختبار */
     .exam-q-card {
       background: var(--ice);
       border: 1px solid var(--border);
@@ -564,6 +561,8 @@
       z-index: 100;
     }
     .modal-backdrop.open { display: flex; }
+    #adminChatModal { z-index: 120; }
+
     .modal {
       background: var(--surface);
       border-radius: 18px;
@@ -722,7 +721,6 @@
     </div>
   </div>
 
-  <!-- نافذة حل الاختبار جوه المنصة -->
   <div id="examRunnerModal" class="modal-backdrop">
     <div class="modal">
       <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px;">
@@ -735,7 +733,6 @@
     </div>
   </div>
 
-  <!-- نافذة دردشة الإدارة مع طالب محدد -->
   <div id="adminChatModal" class="modal-backdrop">
     <div class="modal">
       <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;">
@@ -743,6 +740,7 @@
         <button id="closeAdminChat" class="btn btn-outline" style="padding:6px 12px;">إغلاق</button>
       </div>
       <div id="adminChatMessages" class="chat-box"></div>
+      <p id="adminChatStatus" style="color:var(--danger); font-size:0.82rem; margin-bottom:6px;"></p>
       <div class="media-row" style="margin-bottom:0;">
         <input id="adminChatInput" type="text" placeholder="اكتب ردك للطالب..." />
         <button id="sendAdminChatBtn" class="btn btn-primary">إرسال</button>
@@ -1187,6 +1185,7 @@
     document.getElementById("closeAdminChat").addEventListener("click", () => {
       if (unsubscribeAdminChat) { unsubscribeAdminChat(); unsubscribeAdminChat = null; }
       activeChatStudentUid = null;
+      document.getElementById("adminChatStatus").textContent = "";
       adminChatModal.classList.remove("open");
     });
     document.getElementById("modalLogoutBtn").addEventListener("click", performLogout);
@@ -1565,44 +1564,61 @@
       const text = inp.value.trim();
       if (!text || !currentUser) return;
       inp.value = "";
-      await updateDoc(doc(db, "students", currentUser.uid), {
+      await setDoc(doc(db, "students", currentUser.uid), {
         chatMessages: arrayUnion({
           sender: "student",
           author: studentData?.name || "الطالب",
           text,
           createdAt: Date.now()
         })
-      });
+      }, { merge: true });
     });
 
     function openAdminChatForStudent(uid, name) {
       activeChatStudentUid = uid;
+      const statusEl = document.getElementById("adminChatStatus");
+      statusEl.textContent = "";
       document.getElementById("adminChatTitle").textContent = `دردشة مع: ${name}`;
+      document.getElementById("adminChatMessages").innerHTML =
+        `<p style="color:var(--muted); font-size:0.86rem; text-align:center; margin:auto;">جاري تحميل الرسائل...</p>`;
       adminChatModal.classList.add("open");
 
       if (unsubscribeAdminChat) { unsubscribeAdminChat(); unsubscribeAdminChat = null; }
-      unsubscribeAdminChat = onSnapshot(doc(db, "students", uid), (snap) => {
-        const data = snap.exists() ? snap.data() : {};
-        renderChatMessagesInto(
-          document.getElementById("adminChatMessages"),
-          data.chatMessages || []
-        );
-      });
+      unsubscribeAdminChat = onSnapshot(
+        doc(db, "students", uid),
+        (snap) => {
+          statusEl.textContent = "";
+          const data = snap.exists() ? snap.data() : {};
+          renderChatMessagesInto(
+            document.getElementById("adminChatMessages"),
+            data.chatMessages || []
+          );
+        },
+        (err) => {
+          statusEl.textContent = "تعذر فتح الدردشة: " + err.message;
+        }
+      );
     }
 
     document.getElementById("sendAdminChatBtn").addEventListener("click", async () => {
       const inp = document.getElementById("adminChatInput");
+      const statusEl = document.getElementById("adminChatStatus");
       const text = inp.value.trim();
       if (!text || !activeChatStudentUid) return;
       inp.value = "";
-      await updateDoc(doc(db, "students", activeChatStudentUid), {
-        chatMessages: arrayUnion({
-          sender: "admin",
-          author: "مس مروة",
-          text,
-          createdAt: Date.now()
-        })
-      });
+      statusEl.textContent = "";
+      try {
+        await setDoc(doc(db, "students", activeChatStudentUid), {
+          chatMessages: arrayUnion({
+            sender: "admin",
+            author: "مس مروة",
+            text,
+            createdAt: Date.now()
+          })
+        }, { merge: true });
+      } catch (err) {
+        statusEl.textContent = "تعذر إرسال الرسالة: " + err.message;
+      }
     });
 
     function renderStageLists() {
@@ -1703,7 +1719,6 @@
       });
     }
 
-    // حفظ التسليم مع إخفاء النتيجة مبدئياً لحين اعتمادها من الإدارة
     async function saveExamAttempt(title, score, total, wrongNumbers) {
       if (!currentUser) return;
       const current = Array.isArray(studentData?.passedExams) ? [...studentData.passedExams] : [];
@@ -1983,7 +1998,6 @@
       });
     }
 
-    // إخفاء الاختبار تماماً من عند الطالب بمجرد تسليمه
     function renderExams(list) {
       const box = document.getElementById("examsList");
       const submittedSet = new Set(
