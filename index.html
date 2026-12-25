@@ -21,6 +21,8 @@
       --danger: #b4233c;
       --success: #166534;
       --success-bg: #dcfce7;
+      --warn: #92400e;
+      --warn-bg: #fef3c7;
       --shadow: 0 12px 30px rgba(15, 41, 66, 0.08);
       --radius: 16px;
     }
@@ -373,6 +375,7 @@
     .badge.done { background: #dbeafe; color: #1d4ed8; }
     .badge.locked { background: #fee2e2; color: var(--danger); }
     .badge.ok { background: var(--success-bg); color: var(--success); margin-bottom: 4px; }
+    .badge.warn { background: var(--warn-bg); color: var(--warn); margin-bottom: 4px; }
 
     .card-actions { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
 
@@ -418,7 +421,47 @@
     }
     .preview-box.active { display: block; }
 
-    /* تنسيق محرر وبنك الأسئلة */
+    /* الدردشة الخاصة */
+    .chat-box {
+      border: 1px solid var(--border);
+      background: var(--ice);
+      border-radius: 12px;
+      padding: 12px;
+      min-height: 220px;
+      max-height: 360px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .chat-msg {
+      max-width: 82%;
+      padding: 9px 12px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      line-height: 1.6;
+      word-break: break-word;
+    }
+    .chat-msg.student {
+      align-self: flex-start;
+      background: linear-gradient(135deg, var(--navy), var(--blue));
+      color: #fff;
+    }
+    .chat-msg.admin {
+      align-self: flex-end;
+      background: #fff;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .chat-msg small {
+      display: block;
+      font-size: 0.72rem;
+      opacity: 0.78;
+      margin-top: 3px;
+    }
+
+    /* محرر وبنك الأسئلة */
     .q-builder-item {
       border: 1px solid var(--border);
       background: var(--ice);
@@ -442,7 +485,7 @@
       .q-options-grid { grid-template-columns: 1fr; }
     }
 
-    /* تنسيق شاشة حل الاختبار */
+    /* شاشة حل الاختبار */
     .exam-q-card {
       background: var(--ice);
       border: 1px solid var(--border);
@@ -509,17 +552,6 @@
       color: var(--navy);
       margin: 8px 0;
     }
-    .wrong-list {
-      text-align: right;
-      background: #fff;
-      border: 1px solid #fecaca;
-      border-radius: 10px;
-      padding: 12px;
-      margin-top: 12px;
-      color: var(--danger);
-      font-size: 0.92rem;
-      line-height: 1.8;
-    }
 
     .modal-backdrop {
       position: fixed;
@@ -537,7 +569,7 @@
       border-radius: 18px;
       padding: 24px;
       width: 100%;
-      max-width: 660px;
+      max-width: 680px;
       max-height: 90vh;
       overflow-y: auto;
       border-top: 5px solid var(--blue);
@@ -563,6 +595,13 @@
       font-size: 0.78rem;
       overflow-wrap: anywhere;
       word-break: break-word;
+    }
+    .student-stage-line {
+      display: block;
+      color: var(--blue);
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin-top: 2px;
     }
 
     .info-line {
@@ -674,7 +713,7 @@
       <div class="progress-track"><div id="modalProgressBar" class="progress-fill"></div></div>
       <h4 style="color:var(--navy); margin-bottom:6px;">المحاضرات المسجلة</h4>
       <div id="modalWatchedList" style="margin-bottom:12px;"></div>
-      <h4 style="color:var(--navy); margin-bottom:6px;">الاختبارات المجتازة</h4>
+      <h4 style="color:var(--navy); margin-bottom:6px;">الاختبارات المسلمة ونتائجها</h4>
       <div id="modalPassedList"></div>
 
       <div class="modal-actions">
@@ -693,6 +732,21 @@
       <div id="runnerMeta" style="color:var(--muted); font-size:0.88rem; margin-bottom:10px;"></div>
       <div class="progress-track" style="margin:6px 0 14px;"><div id="runnerProgressBar" class="progress-fill"></div></div>
       <div id="runnerBody"></div>
+    </div>
+  </div>
+
+  <!-- نافذة دردشة الإدارة مع طالب محدد -->
+  <div id="adminChatModal" class="modal-backdrop">
+    <div class="modal">
+      <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;">
+        <h3 id="adminChatTitle" style="margin-bottom:0;">دردشة مع الطالب</h3>
+        <button id="closeAdminChat" class="btn btn-outline" style="padding:6px 12px;">إغلاق</button>
+      </div>
+      <div id="adminChatMessages" class="chat-box"></div>
+      <div class="media-row" style="margin-bottom:0;">
+        <input id="adminChatInput" type="text" placeholder="اكتب ردك للطالب..." />
+        <button id="sendAdminChatBtn" class="btn btn-primary">إرسال</button>
+      </div>
     </div>
   </div>
 
@@ -721,6 +775,7 @@
         <button class="nav-item" data-section="coursesSection">الكورسات والدروس</button>
         <button class="nav-item" data-section="examsSection">الاختبارات</button>
         <button class="nav-item" data-section="accountSection">معلومات الحساب والتقدم</button>
+        <button class="nav-item" data-section="chatSection">الدردشة مع مس مروة</button>
         <button class="nav-item" data-section="forumSection">المنتدى</button>
         <button class="nav-item" data-section="supportSection">الدعم الفني</button>
 
@@ -800,8 +855,19 @@
               <div id="watchedLessonsList"></div>
             </div>
             <div class="card">
-              <h3>الاختبارات المجتازة</h3>
+              <h3>الاختبارات المسلمة ونتائجها</h3>
               <div id="passedExamsList"></div>
+            </div>
+          </div>
+        </section>
+
+        <section id="chatSection" class="section">
+          <h2 style="color:var(--navy); margin-bottom:14px;">الدردشة الخاصة مع مس مروة</h2>
+          <div class="card">
+            <div id="studentChatMessages" class="chat-box"></div>
+            <div class="media-row" style="margin-bottom:0;">
+              <input id="studentChatInput" type="text" placeholder="اكتب رسالتك هنا..." />
+              <button id="sendStudentChatBtn" class="btn btn-primary">إرسال</button>
             </div>
           </div>
         </section>
@@ -846,7 +912,7 @@
 
       <div id="adminPanel" style="display:none;">
         <p style="font-size:0.85rem; color:var(--muted); margin-bottom:10px;">
-          إدارة إعدادات المنصة والمحتوى والطلاب بشكل لحظي في Firestore وStorage.
+          إدارة إعدادات المنصة والمحتوى والطلاب والدردشة والنتائج.
         </p>
 
         <h4 style="color:var(--navy); margin-bottom:6px;">إعدادات الاشتراك والتحويل</h4>
@@ -856,9 +922,9 @@
         </div>
 
         <hr style="margin:12px 0; border:none; border-top:1px solid var(--border);" />
-        <h4 style="color:var(--navy); margin-bottom:6px;">إدارة حسابات الطلاب (إيقاف / تفعيل المحاضرات)</h4>
+        <h4 style="color:var(--navy); margin-bottom:6px;">إدارة حسابات الطلاب (المرحلة / الإيقاف / الدردشة / النتائج)</h4>
         <div class="media-row">
-          <input id="studentSearchInput" type="text" placeholder="ابحث برقم الطالب (ALM-...) أو البريد الإلكتروني" />
+          <input id="studentSearchInput" type="text" placeholder="ابحث برقم الطالب (ALM-...) أو البريد أو المرحلة" />
           <button id="refreshStudentsBtn" class="btn btn-soft">تحديث القائمة</button>
         </div>
         <div id="adminStudentsList" style="margin-bottom:12px;"></div>
@@ -982,7 +1048,10 @@
     let unsubscribeContent = null;
     let unsubscribeStudent = null;
     let unsubscribeSettings = null;
+    let unsubscribeAdminChat = null;
     let isLoggingOut = false;
+
+    let activeChatStudentUid = null;
 
     let annLocalPreviewUrl = "";
     let courseLocalPreviewUrl = "";
@@ -990,12 +1059,10 @@
     let selectedCourseFile = null;
     let activeUploadTask = null;
 
-    // حالة محرر الأسئلة في لوحة الإدارة
     let builderQuestions = [
       { text: "", options: { "أ": "", "ب": "", "ج": "", "د": "" } }
     ];
 
-    // حالة الاختبار النشط للطالب
     let activeExam = null;
     let activeExamIndex = 0;
     let activeExamAnswers = {};
@@ -1005,6 +1072,7 @@
     const stageModal = document.getElementById("stageModal");
     const profileModal = document.getElementById("profileModal");
     const examRunnerModal = document.getElementById("examRunnerModal");
+    const adminChatModal = document.getElementById("adminChatModal");
     const sidebar = document.getElementById("sidebar");
     const adminStageSelect = document.getElementById("adminStage");
 
@@ -1016,6 +1084,7 @@
       if (unsubscribeContent) { unsubscribeContent(); unsubscribeContent = null; }
       if (unsubscribeStudent) { unsubscribeStudent(); unsubscribeStudent = null; }
       if (unsubscribeSettings) { unsubscribeSettings(); unsubscribeSettings = null; }
+      if (unsubscribeAdminChat) { unsubscribeAdminChat(); unsubscribeAdminChat = null; }
     }
 
     function resetUiState() {
@@ -1023,10 +1092,12 @@
       studentData = null;
       allStageContent = {};
       studentsCache = [];
+      activeChatStudentUid = null;
 
       profileModal.classList.remove("open");
       stageModal.classList.remove("open");
       examRunnerModal.classList.remove("open");
+      adminChatModal.classList.remove("open");
       sidebar.classList.remove("open");
       switchSection("homeSection");
 
@@ -1034,6 +1105,7 @@
       document.getElementById("coursesList").innerHTML = "";
       document.getElementById("examsList").innerHTML = "";
       document.getElementById("forumList").innerHTML = "";
+      document.getElementById("studentChatMessages").innerHTML = "";
       document.getElementById("watchedLessonsList").innerHTML = "";
       document.getElementById("passedExamsList").innerHTML = "";
       document.getElementById("modalWatchedList").innerHTML = "";
@@ -1111,6 +1183,11 @@
     });
     document.getElementById("closeExamRunner").addEventListener("click", () => {
       examRunnerModal.classList.remove("open");
+    });
+    document.getElementById("closeAdminChat").addEventListener("click", () => {
+      if (unsubscribeAdminChat) { unsubscribeAdminChat(); unsubscribeAdminChat = null; }
+      activeChatStudentUid = null;
+      adminChatModal.classList.remove("open");
     });
     document.getElementById("modalLogoutBtn").addEventListener("click", performLogout);
     document.getElementById("logoutBtn").addEventListener("click", performLogout);
@@ -1207,7 +1284,8 @@
           studentCode: buildStudentCode(currentUser.uid),
           suspended: false,
           watchedLessons: [],
-          passedExams: []
+          passedExams: [],
+          chatMessages: []
         };
         await setDoc(studentRef, payload, { merge: true });
         studentData = payload;
@@ -1245,6 +1323,7 @@
         studentData = {
           watchedLessons: [],
           passedExams: [],
+          chatMessages: [],
           suspended: false,
           ...existing,
           studentCode
@@ -1259,6 +1338,7 @@
       adminStageSelect.value = studentData.stage;
       renderAccountAndProgress();
       renderStageLists();
+      renderStudentChat();
 
       detachListeners();
 
@@ -1269,12 +1349,14 @@
         studentData = {
           watchedLessons: [],
           passedExams: [],
+          chatMessages: [],
           suspended: false,
           studentCode: buildStudentCode(currentUser.uid),
           ...raw
         };
         renderAccountAndProgress();
         renderStageLists();
+        renderStudentChat();
       });
 
       const contentRef = doc(db, "platform", "stageContent");
@@ -1387,7 +1469,6 @@
       }
     }
 
-    // توحيد حروف الإجابات العربية للمطابقة الدقيقة
     function normalizeOptionLetter(ch = "") {
       const s = String(ch || "").trim().replace(/[().\-]/g, "");
       if (s === "ا" || s === "أ" || s === "إ" || s === "آ" || s.toLowerCase() === "a") return "أ";
@@ -1397,7 +1478,6 @@
       return s;
     }
 
-    // قراءة نموذج الإجابة بصيغة: "1- ج" بدون أقواس
     function parseAnswerKey(rawText = "") {
       const map = {};
       const lines = String(rawText || "").split(/\r?\n/);
@@ -1456,6 +1536,75 @@
       renderQuestionBuilder();
     });
 
+    function renderChatMessagesInto(containerEl, messages) {
+      if (!containerEl) return;
+      if (!Array.isArray(messages) || !messages.length) {
+        containerEl.innerHTML = `<p style="color:var(--muted); font-size:0.86rem; text-align:center; margin:auto;">لا توجد رسائل بعد.</p>`;
+        return;
+      }
+      containerEl.innerHTML = messages.map((m) => {
+        const cls = m.sender === "admin" ? "admin" : "student";
+        const senderLabel = m.sender === "admin" ? "مس مروة" : (m.author || "الطالب");
+        return `
+          <div class="chat-msg ${cls}">
+            ${escapeHtml(m.text || "")}
+            <small>${escapeHtml(senderLabel)}</small>
+          </div>
+        `;
+      }).join("");
+      containerEl.scrollTop = containerEl.scrollHeight;
+    }
+
+    function renderStudentChat() {
+      const box = document.getElementById("studentChatMessages");
+      renderChatMessagesInto(box, studentData?.chatMessages || []);
+    }
+
+    document.getElementById("sendStudentChatBtn").addEventListener("click", async () => {
+      const inp = document.getElementById("studentChatInput");
+      const text = inp.value.trim();
+      if (!text || !currentUser) return;
+      inp.value = "";
+      await updateDoc(doc(db, "students", currentUser.uid), {
+        chatMessages: arrayUnion({
+          sender: "student",
+          author: studentData?.name || "الطالب",
+          text,
+          createdAt: Date.now()
+        })
+      });
+    });
+
+    function openAdminChatForStudent(uid, name) {
+      activeChatStudentUid = uid;
+      document.getElementById("adminChatTitle").textContent = `دردشة مع: ${name}`;
+      adminChatModal.classList.add("open");
+
+      if (unsubscribeAdminChat) { unsubscribeAdminChat(); unsubscribeAdminChat = null; }
+      unsubscribeAdminChat = onSnapshot(doc(db, "students", uid), (snap) => {
+        const data = snap.exists() ? snap.data() : {};
+        renderChatMessagesInto(
+          document.getElementById("adminChatMessages"),
+          data.chatMessages || []
+        );
+      });
+    }
+
+    document.getElementById("sendAdminChatBtn").addEventListener("click", async () => {
+      const inp = document.getElementById("adminChatInput");
+      const text = inp.value.trim();
+      if (!text || !activeChatStudentUid) return;
+      inp.value = "";
+      await updateDoc(doc(db, "students", activeChatStudentUid), {
+        chatMessages: arrayUnion({
+          sender: "admin",
+          author: "مس مروة",
+          text,
+          createdAt: Date.now()
+        })
+      });
+    });
+
     function renderStageLists() {
       if (!studentData) return;
       const stageObj = allStageContent[studentData.stage] || {
@@ -1507,12 +1656,27 @@
 
       const examsHtml = passed.length
         ? passed.map((e) => {
-            const label = typeof e === "object"
-              ? `${e.title}${typeof e.score === "number" && typeof e.total === "number" ? ` (${e.score} من ${e.total})` : ""}`
-              : String(e);
-            return `<div class="manage-item"><span>${escapeHtml(label)}</span></div>`;
+            if (typeof e !== "object") {
+              return `<div class="manage-item"><span>${escapeHtml(String(e))}</span></div>`;
+            }
+            const released = e.resultReleased === true;
+            const statusHtml = released
+              ? `<span class="badge ok">${e.score} من ${e.total}</span>`
+              : `<span class="badge warn">النتيجة ستظهر لاحقا</span>`;
+            const wrongNote = released && Array.isArray(e.wrongNumbers) && e.wrongNumbers.length
+              ? `<small class="student-meta">الأخطاء (${e.wrongNumbers.length}): ${e.wrongNumbers.map((n) => `سؤال ${n}`).join("، ")}</small>`
+              : "";
+            return `
+              <div class="manage-item">
+                <div>
+                  <span>${escapeHtml(e.title)}</span>
+                  ${wrongNote}
+                </div>
+                ${statusHtml}
+              </div>
+            `;
           }).join("")
-        : `<p style="color:var(--muted); font-size:0.88rem;">لا توجد اختبارات مجتازة بعد.</p>`;
+        : `<p style="color:var(--muted); font-size:0.88rem;">لا توجد اختبارات مسلمة بعد.</p>`;
 
       document.getElementById("watchedLessonsList").innerHTML = lessonsHtml;
       document.getElementById("passedExamsList").innerHTML = examsHtml;
@@ -1539,6 +1703,7 @@
       });
     }
 
+    // حفظ التسليم مع إخفاء النتيجة مبدئياً لحين اعتمادها من الإدارة
     async function saveExamAttempt(title, score, total, wrongNumbers) {
       if (!currentUser) return;
       const current = Array.isArray(studentData?.passedExams) ? [...studentData.passedExams] : [];
@@ -1549,6 +1714,7 @@
         total,
         wrongCount: wrongNumbers.length,
         wrongNumbers,
+        resultReleased: false,
         passedAt: Date.now()
       });
       await updateDoc(doc(db, "students", currentUser.uid), {
@@ -1796,60 +1962,52 @@
         }
       });
 
-      document.getElementById("runnerMeta").textContent = "تم تسليم الاختبار وتصحيحه تلقائيا";
-      document.getElementById("runnerProgressBar").style.width = "100%";
+      await saveExamAttempt(activeExam.title, correctCount, total, wrongNumbers);
 
-      const wrongHtml = wrongNumbers.length
-        ? `<div class="wrong-list">
-             <strong>عدد الأسئلة التي أخطأت فيها: ${wrongNumbers.length}</strong><br />
-             أرقام الأسئلة: ${wrongNumbers.map((n) => `سؤال ${n}`).join("، ")}
-           </div>`
-        : `<div class="badge ok" style="margin-top:10px; font-size:0.9rem;">ممتاز، أجبت على كل الأسئلة إجابة صحيحة.</div>`;
+      document.getElementById("runnerMeta").textContent = "تم تسليم الاختبار وإغلاقه بنجاح";
+      document.getElementById("runnerProgressBar").style.width = "100%";
 
       document.getElementById("runnerBody").innerHTML = `
         <div class="result-box">
-          <div style="color:var(--muted); font-size:0.92rem;">درجتك النهائية في ${escapeHtml(activeExam.title)}</div>
-          <div class="result-score">${correctCount} من ${total}</div>
-          ${wrongHtml}
-          <button type="button" id="doneExamBtn" class="btn btn-primary btn-block" style="margin-top:14px;">العودة للاختبارات</button>
+          <div class="result-score" style="font-size:1.35rem;">تم تسليم الاختبار بنجاح</div>
+          <p style="color:var(--muted); line-height:1.8; margin-top:6px;">
+            تم إغلاق الاختبار وإزالته من قائمتك حتى لا يمكن التعديل عليه.<br />
+            ستظهر نتيجتك في صفحة <strong>معلومات الحساب والتقدم</strong> لاحقا بعد اعتمادها.
+          </p>
+          <button type="button" id="doneExamBtn" class="btn btn-primary btn-block" style="margin-top:14px;">إغلاق</button>
         </div>
       `;
 
       document.getElementById("doneExamBtn").addEventListener("click", () => {
         examRunnerModal.classList.remove("open");
       });
-
-      await saveExamAttempt(activeExam.title, correctCount, total, wrongNumbers);
     }
 
+    // إخفاء الاختبار تماماً من عند الطالب بمجرد تسليمه
     function renderExams(list) {
       const box = document.getElementById("examsList");
-      if (!list.length) {
-        box.innerHTML = `<div class="card"><p style="color:var(--muted);">لا توجد اختبارات حاليا.</p></div>`;
+      const submittedSet = new Set(
+        (studentData?.passedExams || []).map((x) => x.title || x)
+      );
+      const available = list.filter((e) => !submittedSet.has(e.title));
+
+      if (!available.length) {
+        box.innerHTML = `<div class="card"><p style="color:var(--muted);">لا توجد اختبارات متاحة حاليا.</p></div>`;
         return;
       }
-      const passedMap = new Map();
-      (studentData?.passedExams || []).forEach((x) => {
-        passedMap.set(x.title || x, x);
-      });
 
-      box.innerHTML = list.map((e, idx) => {
-        const record = passedMap.get(e.title);
+      box.innerHTML = available.map((e, idx) => {
         const hasQuestions = Array.isArray(e.questions) && e.questions.length > 0;
-        const scoreLabel = record && typeof record.score === "number" && typeof record.total === "number"
-          ? `آخر درجة: ${record.score} من ${record.total}`
-          : "";
         return `
           <div class="card">
-            <span class="badge ${record ? "done" : ""}">${record ? "تم الحل" : "اختبار"}</span>
+            <span class="badge">اختبار متاح</span>
             <h3>${escapeHtml(e.title)}</h3>
             <p style="color:var(--muted); font-size:0.88rem;">
               ${hasQuestions ? `عدد الأسئلة: ${e.questions.length}` : "اختبار غير مكتمل الأسئلة"}
-              ${scoreLabel ? ` - ${escapeHtml(scoreLabel)}` : ""}
             </p>
             <div class="card-actions">
               ${hasQuestions
-                ? `<button class="btn btn-primary btn-block start-exam-btn" data-exam-idx="${idx}">${record ? "إعادة حل الاختبار" : "ابدأ الاختبار"}</button>`
+                ? `<button class="btn btn-primary btn-block start-exam-btn" data-exam-idx="${idx}">ابدأ الاختبار</button>`
                 : `<button class="btn btn-soft btn-block" disabled>لا توجد أسئلة مضافة</button>`
               }
             </div>
@@ -1859,7 +2017,7 @@
 
       box.querySelectorAll(".start-exam-btn").forEach((b) => {
         b.addEventListener("click", () => {
-          const exam = list[Number(b.dataset.examIdx)];
+          const exam = available[Number(b.dataset.examIdx)];
           if (exam) openExamRunner(exam);
         });
       });
@@ -1891,9 +2049,10 @@
             uid: d.id,
             name: data.name || "طالب",
             email: data.email || "",
-            stage: data.stage || "",
+            stage: data.stage || "غير محددة",
             studentCode: data.studentCode || buildStudentCode(d.id),
-            suspended: Boolean(data.suspended)
+            suspended: Boolean(data.suspended),
+            passedExams: Array.isArray(data.passedExams) ? data.passedExams : []
           };
         });
         renderAdminStudentsList();
@@ -1910,31 +2069,69 @@
         ? studentsCache.filter((s) =>
             s.studentCode.toLowerCase().includes(q) ||
             s.email.toLowerCase().includes(q) ||
-            s.name.toLowerCase().includes(q)
+            s.name.toLowerCase().includes(q) ||
+            s.stage.toLowerCase().includes(q)
           )
-        : studentsCache.slice(0, 15);
+        : studentsCache.slice(0, 20);
 
       if (!filtered.length) {
         box.innerHTML = `<p style="color:var(--muted); font-size:0.85rem;">لا يوجد طلاب مطابقون.</p>`;
         return;
       }
 
-      box.innerHTML = filtered.map((s) => `
-        <div class="manage-item">
-          <div>
-            <span class="badge ${s.suspended ? "locked" : "ok"}">${s.suspended ? "موقوف" : "مفعّل"}</span>
-            <span style="display:block;">${escapeHtml(s.name)}</span>
-            <small class="student-meta" dir="ltr">${escapeHtml(s.studentCode)} - ${escapeHtml(s.email)}</small>
+      box.innerHTML = filtered.map((s) => {
+        const pendingExams = s.passedExams
+          .map((e, eIdx) => ({ e, eIdx }))
+          .filter((x) => typeof x.e === "object" && !x.e.resultReleased);
+
+        const pendingHtml = pendingExams.length
+          ? pendingExams.map(({ e, eIdx }) => `
+              <button
+                class="btn btn-soft"
+                style="padding:5px 10px; font-size:0.78rem;"
+                data-release-uid="${escapeHtml(s.uid)}"
+                data-release-idx="${eIdx}"
+              >
+                إظهار نتيجة: ${escapeHtml(e.title)} (${e.score}/${e.total})
+              </button>
+            `).join("")
+          : "";
+
+        return `
+          <div class="manage-item">
+            <div>
+              <span class="badge ${s.suspended ? "locked" : "ok"}">${s.suspended ? "موقوف" : "مفعّل"}</span>
+              <span style="display:block;">${escapeHtml(s.name)}</span>
+              <span class="student-stage-line">المرحلة: ${escapeHtml(s.stage)}</span>
+              <small class="student-meta" dir="ltr">${escapeHtml(s.studentCode)} - ${escapeHtml(s.email)}</small>
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+              <button
+                class="btn btn-soft"
+                style="padding:6px 10px; font-size:0.8rem;"
+                data-chat-uid="${escapeHtml(s.uid)}"
+                data-chat-name="${escapeHtml(s.name)}"
+              >
+                دردشة
+              </button>
+              <button
+                class="btn ${s.suspended ? "btn-primary" : "btn-danger"}"
+                data-toggle-uid="${escapeHtml(s.uid)}"
+                data-next-suspended="${s.suspended ? "0" : "1"}"
+              >
+                ${s.suspended ? "إعادة التفعيل" : "إيقاف المحاضرات"}
+              </button>
+              ${pendingHtml}
+            </div>
           </div>
-          <button
-            class="btn ${s.suspended ? "btn-primary" : "btn-danger"}"
-            data-toggle-uid="${escapeHtml(s.uid)}"
-            data-next-suspended="${s.suspended ? "0" : "1"}"
-          >
-            ${s.suspended ? "إعادة التفعيل" : "إيقاف المحاضرات"}
-          </button>
-        </div>
-      `).join("");
+        `;
+      }).join("");
+
+      box.querySelectorAll("[data-chat-uid]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          openAdminChatForStudent(btn.dataset.chatUid, btn.dataset.chatName);
+        });
+      });
 
       box.querySelectorAll("[data-toggle-uid]").forEach((btn) => {
         btn.addEventListener("click", async () => {
@@ -1942,6 +2139,21 @@
           const nextSuspended = btn.dataset.nextSuspended === "1";
           await updateDoc(doc(db, "students", uid), { suspended: nextSuspended });
           await loadStudentsForAdmin();
+        });
+      });
+
+      box.querySelectorAll("[data-release-uid]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const uid = btn.dataset.releaseUid;
+          const eIdx = Number(btn.dataset.releaseIdx);
+          const student = studentsCache.find((x) => x.uid === uid);
+          if (!student) return;
+          const updated = [...student.passedExams];
+          if (typeof updated[eIdx] === "object") {
+            updated[eIdx] = { ...updated[eIdx], resultReleased: true };
+            await updateDoc(doc(db, "students", uid), { passedExams: updated });
+            await loadStudentsForAdmin();
+          }
         });
       });
     }
