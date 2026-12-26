@@ -105,6 +105,23 @@
     .btn-danger { background: var(--danger); color: #fff; padding: 6px 12px; font-size: 0.82rem; }
     .btn-block { width: 100%; }
 
+    .chat-mini-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--blue-soft);
+      color: var(--navy);
+      font-family: 'Cairo', sans-serif;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.15s ease;
+    }
+    .chat-mini-btn:hover { background: #cfe3f6; transform: translateY(-1px); }
+
     #appShell { display: none; min-height: 100vh; }
 
     .topbar {
@@ -614,6 +631,13 @@
       flex-wrap: wrap;
     }
     .manage-item span { font-size: 0.88rem; font-weight: 600; }
+    .student-header-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 3px;
+    }
     .student-meta {
       display: block;
       color: var(--muted);
@@ -626,7 +650,7 @@
       color: var(--navy);
       font-size: 0.82rem;
       font-weight: 800;
-      margin-top: 3px;
+      margin-top: 2px;
     }
     .student-stage-line {
       display: block;
@@ -907,6 +931,7 @@
           <h2 style="color:var(--navy); margin-bottom:14px;">الدردشة الخاصة مع مس مروة</h2>
           <div class="card">
             <div id="studentChatMessages" class="chat-box"></div>
+            <p id="studentChatStatus" style="color:var(--danger); font-size:0.82rem; margin-bottom:6px;"></p>
             <div class="media-row" style="margin-bottom:0;">
               <input id="studentChatInput" type="text" placeholder="اكتب رسالتك هنا..." />
               <button id="sendStudentChatBtn" class="btn btn-primary">إرسال</button>
@@ -964,7 +989,7 @@
         </div>
 
         <hr style="margin:12px 0; border:none; border-top:1px solid var(--border);" />
-        <h4 style="color:var(--navy); margin-bottom:6px;">إدارة حسابات الطلاب (رقم الطالب / المرحلة / الإيقاف / الدردشة / النتائج)</h4>
+        <h4 style="color:var(--navy); margin-bottom:6px;">إدارة حسابات الطلاب (رقم الطالب / المرحلة / الدردشة / الإزالة النهائية / النتائج)</h4>
         <div class="media-row">
           <input id="studentSearchInput" type="text" placeholder="ابحث برقم الطالب (ALM-...) أو الهاتف أو البريد أو المرحلة" />
           <button id="refreshStudentsBtn" class="btn btn-soft">تحديث القائمة</button>
@@ -1049,6 +1074,10 @@
       getDoc,
       getDocs,
       collection,
+      addDoc,
+      deleteDoc,
+      query,
+      orderBy,
       setDoc,
       updateDoc,
       arrayUnion,
@@ -1089,12 +1118,14 @@
     let studentsCache = [];
     let unsubscribeContent = null;
     let unsubscribeStudent = null;
+    let unsubscribeStudentChat = null;
     let unsubscribeSettings = null;
     let unsubscribeAdminChat = null;
     let isLoggingOut = false;
 
     let activeChatStudentUid = null;
     let activeSectionId = "homeSection";
+    let studentLastSeenAdminMsgAt = 0;
 
     let annLocalPreviewUrl = "";
     let courseLocalPreviewUrl = "";
@@ -1123,9 +1154,14 @@
       return "ALM-" + String(uid || "").slice(0, 6).toUpperCase();
     }
 
+    function normalizeEmail(email = "") {
+      return String(email || "").trim().toLowerCase();
+    }
+
     function detachListeners() {
       if (unsubscribeContent) { unsubscribeContent(); unsubscribeContent = null; }
       if (unsubscribeStudent) { unsubscribeStudent(); unsubscribeStudent = null; }
+      if (unsubscribeStudentChat) { unsubscribeStudentChat(); unsubscribeStudentChat = null; }
       if (unsubscribeSettings) { unsubscribeSettings(); unsubscribeSettings = null; }
       if (unsubscribeAdminChat) { unsubscribeAdminChat(); unsubscribeAdminChat = null; }
     }
@@ -1137,6 +1173,7 @@
       allStageContent = {};
       studentsCache = [];
       activeChatStudentUid = null;
+      studentLastSeenAdminMsgAt = 0;
 
       profileModal.classList.remove("open");
       stageModal.classList.remove("open");
@@ -1151,6 +1188,7 @@
       document.getElementById("examsList").innerHTML = "";
       document.getElementById("forumList").innerHTML = "";
       document.getElementById("studentChatMessages").innerHTML = "";
+      document.getElementById("studentChatStatus").textContent = "";
       document.getElementById("watchedLessonsList").innerHTML = "";
       document.getElementById("passedExamsList").innerHTML = "";
       document.getElementById("modalWatchedList").innerHTML = "";
@@ -1174,6 +1212,19 @@
       document.getElementById("modalProgressBar").style.width = "0%";
     }
 
+    async function kickUserOut(reasonMsg = "تمت إزالة حسابك من المنصة نهائيا.") {
+      isLoggingOut = true;
+      detachListeners();
+      resetUiState();
+      try {
+        await signOut(auth);
+      } catch (_) {}
+      isLoggingOut = false;
+      authScreen.style.display = "flex";
+      appShell.style.display = "none";
+      document.getElementById("authError").textContent = reasonMsg;
+    }
+
     async function performLogout() {
       isLoggingOut = true;
       detachListeners();
@@ -1184,6 +1235,19 @@
       isLoggingOut = false;
       authScreen.style.display = "flex";
       appShell.style.display = "none";
+    }
+
+    async function checkIfBanned(user) {
+      if (!user) return false;
+      const uidSnap = await getDoc(doc(db, "platform", "bannedStudents", "uids", user.uid)).catch(() => null);
+      if (uidSnap && uidSnap.exists()) return true;
+      const email = normalizeEmail(user.email);
+      if (email) {
+        const emailKey = encodeURIComponent(email).replace(/\./g, "_");
+        const emailSnap = await getDoc(doc(db, "platform", "bannedStudents", "emails", emailKey)).catch(() => null);
+        if (emailSnap && emailSnap.exists()) return true;
+      }
+      return false;
     }
 
     function openStagePicker() {
@@ -1325,6 +1389,10 @@
 
     document.getElementById("saveStageBtn").addEventListener("click", async () => {
       if (!currentUser) return;
+      if (await checkIfBanned(currentUser)) {
+        await kickUserOut("تمت إزالة حسابك من المنصة نهائيا.");
+        return;
+      }
       const stage = document.getElementById("stageSelect").value;
       const studentRef = doc(db, "students", currentUser.uid);
       const btn = document.getElementById("saveStageBtn");
@@ -1343,8 +1411,7 @@
           studentCode: existing.studentCode || code,
           suspended: Boolean(existing.suspended),
           watchedLessons: Array.isArray(existing.watchedLessons) ? existing.watchedLessons : [],
-          passedExams: Array.isArray(existing.passedExams) ? existing.passedExams : [],
-          chatMessages: Array.isArray(existing.chatMessages) ? existing.chatMessages : []
+          passedExams: Array.isArray(existing.passedExams) ? existing.passedExams : []
         };
         await setDoc(studentRef, payload, { merge: true });
         studentData = payload;
@@ -1365,6 +1432,11 @@
         return;
       }
 
+      if (await checkIfBanned(user)) {
+        await kickUserOut("تمت إزالة حسابك من المنصة نهائيا ولا يمكنك الدخول مرة أخرى.");
+        return;
+      }
+
       currentUser = user;
       const studentRef = doc(db, "students", user.uid);
       const snap = await getDoc(studentRef);
@@ -1381,8 +1453,7 @@
           studentCode,
           suspended: Boolean(existing.suspended),
           watchedLessons: Array.isArray(existing.watchedLessons) ? existing.watchedLessons : [],
-          passedExams: Array.isArray(existing.passedExams) ? existing.passedExams : [],
-          chatMessages: Array.isArray(existing.chatMessages) ? existing.chatMessages : []
+          passedExams: Array.isArray(existing.passedExams) ? existing.passedExams : []
         };
         if (phone) patch.phone = phone;
         await setDoc(studentRef, patch, { merge: true });
@@ -1396,40 +1467,61 @@
       }
     });
 
+    function subscribeStudentChat(uid) {
+      if (unsubscribeStudentChat) { unsubscribeStudentChat(); unsubscribeStudentChat = null; }
+      const qRef = query(collection(db, "students", uid, "messages"), orderBy("createdAt", "asc"));
+      unsubscribeStudentChat = onSnapshot(
+        qRef,
+        (snap) => {
+          const msgs = snap.docs.map((d) => d.data());
+          const latestAdmin = msgs.filter((m) => m.sender === "admin").slice(-1)[0];
+          if (
+            latestAdmin &&
+            Number(latestAdmin.createdAt || 0) > studentLastSeenAdminMsgAt &&
+            activeSectionId !== "chatSection"
+          ) {
+            studentLastSeenAdminMsgAt = Number(latestAdmin.createdAt || 0);
+            document.getElementById("chatUnreadBadge").classList.add("show");
+          } else if (latestAdmin && activeSectionId === "chatSection") {
+            studentLastSeenAdminMsgAt = Math.max(studentLastSeenAdminMsgAt, Number(latestAdmin.createdAt || 0));
+          }
+          renderChatMessagesInto(document.getElementById("studentChatMessages"), msgs);
+        },
+        (err) => {
+          document.getElementById("studentChatStatus").textContent = "تعذر تحميل الدردشة: " + err.message;
+        }
+      );
+    }
+
     function initPlatform() {
       authScreen.style.display = "none";
       appShell.style.display = "block";
       adminStageSelect.value = studentData.stage;
       renderAccountAndProgress();
       renderStageLists();
-      renderStudentChat();
 
       detachListeners();
+      subscribeStudentChat(currentUser.uid);
 
       const studentRef = doc(db, "students", currentUser.uid);
-      unsubscribeStudent = onSnapshot(studentRef, (snap) => {
-        if (!snap.exists() || !currentUser || stageModal.classList.contains("open")) return;
-        const raw = snap.data();
-        const prevMsgs = Array.isArray(studentData?.chatMessages) ? studentData.chatMessages : [];
-        const nextMsgs = Array.isArray(raw.chatMessages) ? raw.chatMessages : [];
-        if (
-          nextMsgs.length > prevMsgs.length &&
-          nextMsgs[nextMsgs.length - 1]?.sender === "admin" &&
-          activeSectionId !== "chatSection"
-        ) {
-          document.getElementById("chatUnreadBadge").classList.add("show");
+      unsubscribeStudent = onSnapshot(studentRef, async (snap) => {
+        if (!currentUser || isLoggingOut || stageModal.classList.contains("open")) return;
+        if (!snap.exists()) {
+          if (await checkIfBanned(currentUser)) {
+            await kickUserOut("تمت إزالة حسابك من المنصة نهائيا.");
+          }
+          return;
         }
+        const raw = snap.data();
         studentData = {
           watchedLessons: [],
           passedExams: [],
-          chatMessages: [],
           suspended: false,
           ...raw,
           studentCode: raw.studentCode || buildStudentCode(currentUser.uid)
         };
         renderAccountAndProgress();
         renderStageLists();
-        renderStudentChat();
       });
 
       const contentRef = doc(db, "platform", "stageContent");
@@ -1628,28 +1720,23 @@
       containerEl.scrollTop = containerEl.scrollHeight;
     }
 
-    function renderStudentChat() {
-      const box = document.getElementById("studentChatMessages");
-      renderChatMessagesInto(box, studentData?.chatMessages || []);
-    }
-
     document.getElementById("sendStudentChatBtn").addEventListener("click", async () => {
       const inp = document.getElementById("studentChatInput");
+      const statusEl = document.getElementById("studentChatStatus");
       const text = inp.value.trim();
       if (!text || !currentUser) return;
       inp.value = "";
-      const ref = doc(db, "students", currentUser.uid);
-      const snap = await getDoc(ref);
-      const msgs = snap.exists() && Array.isArray(snap.data().chatMessages)
-        ? [...snap.data().chatMessages]
-        : [];
-      msgs.push({
-        sender: "student",
-        author: studentData?.name || "الطالب",
-        text,
-        createdAt: Date.now()
-      });
-      await setDoc(ref, { chatMessages: msgs }, { merge: true });
+      statusEl.textContent = "";
+      try {
+        await addDoc(collection(db, "students", currentUser.uid, "messages"), {
+          sender: "student",
+          author: studentData?.name || "الطالب",
+          text,
+          createdAt: Date.now()
+        });
+      } catch (err) {
+        statusEl.textContent = "تعذر إرسال الرسالة: " + err.message;
+      }
     });
 
     function openAdminChatForStudent(uid, name) {
@@ -1662,15 +1749,13 @@
       adminChatModal.classList.add("open");
 
       if (unsubscribeAdminChat) { unsubscribeAdminChat(); unsubscribeAdminChat = null; }
+      const qRef = query(collection(db, "students", uid, "messages"), orderBy("createdAt", "asc"));
       unsubscribeAdminChat = onSnapshot(
-        doc(db, "students", uid),
+        qRef,
         (snap) => {
           statusEl.textContent = "";
-          const data = snap.exists() ? snap.data() : {};
-          renderChatMessagesInto(
-            document.getElementById("adminChatMessages"),
-            Array.isArray(data.chatMessages) ? data.chatMessages : []
-          );
+          const msgs = snap.docs.map((d) => d.data());
+          renderChatMessagesInto(document.getElementById("adminChatMessages"), msgs);
         },
         (err) => {
           statusEl.textContent = "تعذر فتح الدردشة: " + err.message;
@@ -1686,22 +1771,59 @@
       inp.value = "";
       statusEl.textContent = "";
       try {
-        const ref = doc(db, "students", activeChatStudentUid);
-        const snap = await getDoc(ref);
-        const msgs = snap.exists() && Array.isArray(snap.data().chatMessages)
-          ? [...snap.data().chatMessages]
-          : [];
-        msgs.push({
+        await addDoc(collection(db, "students", activeChatStudentUid, "messages"), {
           sender: "admin",
           author: "مس مروة",
           text,
           createdAt: Date.now()
         });
-        await setDoc(ref, { chatMessages: msgs }, { merge: true });
       } catch (err) {
         statusEl.textContent = "تعذر إرسال الرسالة: " + err.message;
       }
     });
+
+    async function removeStudentCompletely(student) {
+      const ok = confirm(`هل أنت متأكد من إزالة الطالب (${student.name} - ${student.studentCode}) من المنصة نهائيا؟ سيتم مسح بياناته ورسائله ومنعه من الدخول مرة أخرى.`);
+      if (!ok) return;
+
+      try {
+        const msgSnap = await getDocs(collection(db, "students", student.uid, "messages"));
+        for (const mDoc of msgSnap.docs) {
+          await deleteDoc(mDoc.ref);
+        }
+
+        await setDoc(doc(db, "platform", "bannedStudents", "uids", student.uid), {
+          uid: student.uid,
+          email: normalizeEmail(student.email),
+          studentCode: student.studentCode,
+          removedAt: Date.now()
+        });
+
+        const email = normalizeEmail(student.email);
+        if (email) {
+          const emailKey = encodeURIComponent(email).replace(/\./g, "_");
+          await setDoc(doc(db, "platform", "bannedStudents", "emails", emailKey), {
+            uid: student.uid,
+            email,
+            studentCode: student.studentCode,
+            removedAt: Date.now()
+          });
+        }
+
+        await deleteDoc(doc(db, "students", student.uid));
+
+        if (activeChatStudentUid === student.uid) {
+          if (unsubscribeAdminChat) { unsubscribeAdminChat(); unsubscribeAdminChat = null; }
+          activeChatStudentUid = null;
+          adminChatModal.classList.remove("open");
+        }
+
+        await loadStudentsForAdmin();
+        alert("تمت إزالة الطالب نهائيا من المنصة.");
+      } catch (err) {
+        alert("تعذر إزالة الطالب: " + err.message);
+      }
+    }
 
     function renderStageLists() {
       if (!studentData) return;
@@ -2149,6 +2271,11 @@
           if (!data.studentCode) {
             setDoc(doc(db, "students", d.id), { studentCode: code }, { merge: true }).catch(() => {});
           }
+          let msgCount = 0;
+          try {
+            const msgSnap = await getDocs(collection(db, "students", d.id, "messages"));
+            msgCount = msgSnap.size;
+          } catch (_) {}
           rows.push({
             uid: d.id,
             name: data.name || "طالب",
@@ -2157,7 +2284,8 @@
             stage: data.stage || "غير محددة",
             studentCode: code,
             suspended: Boolean(data.suspended),
-            passedExams: Array.isArray(data.passedExams) ? data.passedExams : []
+            passedExams: Array.isArray(data.passedExams) ? data.passedExams : [],
+            msgCount
           });
         }
         studentsCache = rows;
@@ -2207,27 +2335,38 @@
         return `
           <div class="manage-item">
             <div>
-              <span class="badge ${s.suspended ? "locked" : "ok"}">${s.suspended ? "موقوف" : "مفعّل"}</span>
-              <span style="display:block;">${escapeHtml(s.name)}</span>
+              <div class="student-header-row">
+                <span class="badge ${s.suspended ? "locked" : "ok"}" style="margin-bottom:0;">${s.suspended ? "موقوف" : "مفعّل"}</span>
+                <span>${escapeHtml(s.name)}</span>
+                <button
+                  type="button"
+                  class="chat-mini-btn"
+                  data-chat-uid="${escapeHtml(s.uid)}"
+                  data-chat-name="${escapeHtml(s.name)}"
+                  title="فتح الدردشة مع الطالب"
+                >
+                  💬 الدردشات${s.msgCount ? ` (${s.msgCount})` : ""}
+                </button>
+              </div>
               <span class="student-code-line" dir="ltr">رقم الطالب: ${escapeHtml(s.studentCode)}</span>
               <span class="student-stage-line">المرحلة: ${escapeHtml(s.stage)}</span>
               <small class="student-meta" dir="ltr">الهاتف: ${escapeHtml(s.phone)} - ${escapeHtml(s.email)}</small>
             </div>
             <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
               <button
-                class="btn btn-soft"
+                class="btn ${s.suspended ? "btn-primary" : "btn-soft"}"
                 style="padding:6px 10px; font-size:0.8rem;"
-                data-chat-uid="${escapeHtml(s.uid)}"
-                data-chat-name="${escapeHtml(s.name)}"
-              >
-                دردشة
-              </button>
-              <button
-                class="btn ${s.suspended ? "btn-primary" : "btn-danger"}"
                 data-toggle-uid="${escapeHtml(s.uid)}"
                 data-next-suspended="${s.suspended ? "0" : "1"}"
               >
                 ${s.suspended ? "إعادة التفعيل" : "إيقاف المحاضرات"}
+              </button>
+              <button
+                type="button"
+                class="btn btn-danger"
+                data-remove-uid="${escapeHtml(s.uid)}"
+              >
+                إزالة من المنصة
               </button>
               ${pendingHtml}
             </div>
@@ -2247,6 +2386,14 @@
           const nextSuspended = btn.dataset.nextSuspended === "1";
           await updateDoc(doc(db, "students", uid), { suspended: nextSuspended });
           await loadStudentsForAdmin();
+        });
+      });
+
+      box.querySelectorAll("[data-remove-uid]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const uid = btn.dataset.removeUid;
+          const student = studentsCache.find((x) => x.uid === uid);
+          if (student) await removeStudentCompletely(student);
         });
       });
 
