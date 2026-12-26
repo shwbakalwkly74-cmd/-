@@ -179,7 +179,9 @@
       font-size: 0.94rem;
       color: var(--text);
       cursor: pointer;
-      display: block;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
       transition: background 0.2s ease, color 0.2s ease, transform 0.18s ease;
     }
     .nav-item:hover { background: var(--blue-soft); color: var(--navy); transform: translateX(-2px); }
@@ -189,6 +191,16 @@
       border-color: var(--navy);
       box-shadow: 0 6px 16px rgba(12, 35, 58, 0.16);
     }
+    .nav-badge {
+      background: var(--danger);
+      color: #fff;
+      font-size: 0.72rem;
+      padding: 1px 7px;
+      border-radius: 999px;
+      display: none;
+    }
+    .nav-badge.show { display: inline-block; }
+
     .sidebar-footer {
       margin-top: auto;
       padding-top: 14px;
@@ -794,13 +806,16 @@
 
     <div class="layout">
       <aside id="sidebar" class="sidebar">
-        <button class="nav-item active" data-section="homeSection">الرئيسية والإعلانات</button>
-        <button class="nav-item" data-section="coursesSection">الكورسات والدروس</button>
-        <button class="nav-item" data-section="examsSection">الاختبارات</button>
-        <button class="nav-item" data-section="accountSection">معلومات الحساب والتقدم</button>
-        <button class="nav-item" data-section="chatSection">الدردشة مع مس مروة</button>
-        <button class="nav-item" data-section="forumSection">المنتدى</button>
-        <button class="nav-item" data-section="supportSection">الدعم الفني</button>
+        <button class="nav-item active" data-section="homeSection"><span>الرئيسية والإعلانات</span></button>
+        <button class="nav-item" data-section="coursesSection"><span>الكورسات والدروس</span></button>
+        <button class="nav-item" data-section="examsSection"><span>الاختبارات</span></button>
+        <button class="nav-item" data-section="accountSection"><span>معلومات الحساب والتقدم</span></button>
+        <button class="nav-item" data-section="chatSection">
+          <span>الدردشة مع مس مروة</span>
+          <span id="chatUnreadBadge" class="nav-badge">جديد</span>
+        </button>
+        <button class="nav-item" data-section="forumSection"><span>المنتدى</span></button>
+        <button class="nav-item" data-section="supportSection"><span>الدعم الفني</span></button>
 
         <div class="sidebar-footer">
           <div>للدعم الفني: <strong dir="ltr">01147395295</strong></div>
@@ -1036,7 +1051,6 @@
       collection,
       setDoc,
       updateDoc,
-      deleteDoc,
       arrayUnion,
       onSnapshot
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
@@ -1080,6 +1094,7 @@
     let isLoggingOut = false;
 
     let activeChatStudentUid = null;
+    let activeSectionId = "homeSection";
 
     let annLocalPreviewUrl = "";
     let courseLocalPreviewUrl = "";
@@ -1140,6 +1155,7 @@
       document.getElementById("passedExamsList").innerHTML = "";
       document.getElementById("modalWatchedList").innerHTML = "";
       document.getElementById("modalPassedList").innerHTML = "";
+      document.getElementById("chatUnreadBadge").classList.remove("show");
 
       document.getElementById("userName").textContent = "الطالب";
       document.getElementById("userAvatar").src = "";
@@ -1159,14 +1175,8 @@
     }
 
     async function performLogout() {
-      const uid = currentUser?.uid;
       isLoggingOut = true;
       detachListeners();
-      try {
-        if (uid) {
-          await deleteDoc(doc(db, "students", uid));
-        }
-      } catch (_) {}
       resetUiState();
       try {
         await signOut(auth);
@@ -1184,12 +1194,16 @@
     }
 
     function switchSection(sectionId) {
+      activeSectionId = sectionId;
       document.querySelectorAll(".nav-item").forEach((b) => {
         b.classList.toggle("active", b.dataset.section === sectionId);
       });
       document.querySelectorAll(".section").forEach((s) => {
         s.classList.toggle("active", s.id === sectionId);
       });
+      if (sectionId === "chatSection") {
+        document.getElementById("chatUnreadBadge").classList.remove("show");
+      }
       sidebar.classList.remove("open");
     }
 
@@ -1316,18 +1330,21 @@
       const btn = document.getElementById("saveStageBtn");
       btn.disabled = true;
       try {
+        const code = studentData?.studentCode || buildStudentCode(currentUser.uid);
         const phone = pendingAuthPhone || studentData?.phone || "";
+        const existingSnap = await getDoc(studentRef);
+        const existing = existingSnap.exists() ? existingSnap.data() : {};
         const payload = {
-          name: currentUser.displayName || "طالب",
-          email: currentUser.email || "",
-          photo: currentUser.photoURL || "",
-          phone,
+          name: currentUser.displayName || existing.name || "طالب",
+          email: currentUser.email || existing.email || "",
+          photo: currentUser.photoURL || existing.photo || "",
+          phone: phone || existing.phone || "",
           stage,
-          studentCode: buildStudentCode(currentUser.uid),
-          suspended: false,
-          watchedLessons: [],
-          passedExams: [],
-          chatMessages: []
+          studentCode: existing.studentCode || code,
+          suspended: Boolean(existing.suspended),
+          watchedLessons: Array.isArray(existing.watchedLessons) ? existing.watchedLessons : [],
+          passedExams: Array.isArray(existing.passedExams) ? existing.passedExams : [],
+          chatMessages: Array.isArray(existing.chatMessages) ? existing.chatMessages : []
         };
         await setDoc(studentRef, payload, { merge: true });
         studentData = payload;
@@ -1359,17 +1376,20 @@
       } else {
         const existing = snap.data();
         const studentCode = existing.studentCode || buildStudentCode(user.uid);
-        const phone = existing.phone || pendingAuthPhone || "";
-        if (!existing.studentCode || typeof existing.suspended !== "boolean" || (!existing.phone && phone)) {
-          await setDoc(studentRef, { studentCode, phone, suspended: Boolean(existing.suspended) }, { merge: true });
-        }
+        const phone = pendingAuthPhone || existing.phone || "";
+        const patch = {
+          studentCode,
+          suspended: Boolean(existing.suspended),
+          watchedLessons: Array.isArray(existing.watchedLessons) ? existing.watchedLessons : [],
+          passedExams: Array.isArray(existing.passedExams) ? existing.passedExams : [],
+          chatMessages: Array.isArray(existing.chatMessages) ? existing.chatMessages : []
+        };
+        if (phone) patch.phone = phone;
+        await setDoc(studentRef, patch, { merge: true });
         studentData = {
-          watchedLessons: [],
-          passedExams: [],
-          chatMessages: [],
-          suspended: false,
           ...existing,
-          phone,
+          ...patch,
+          phone: patch.phone || existing.phone || "",
           studentCode
         };
         initPlatform();
@@ -1390,13 +1410,22 @@
       unsubscribeStudent = onSnapshot(studentRef, (snap) => {
         if (!snap.exists() || !currentUser || stageModal.classList.contains("open")) return;
         const raw = snap.data();
+        const prevMsgs = Array.isArray(studentData?.chatMessages) ? studentData.chatMessages : [];
+        const nextMsgs = Array.isArray(raw.chatMessages) ? raw.chatMessages : [];
+        if (
+          nextMsgs.length > prevMsgs.length &&
+          nextMsgs[nextMsgs.length - 1]?.sender === "admin" &&
+          activeSectionId !== "chatSection"
+        ) {
+          document.getElementById("chatUnreadBadge").classList.add("show");
+        }
         studentData = {
           watchedLessons: [],
           passedExams: [],
           chatMessages: [],
           suspended: false,
-          studentCode: buildStudentCode(currentUser.uid),
-          ...raw
+          ...raw,
+          studentCode: raw.studentCode || buildStudentCode(currentUser.uid)
         };
         renderAccountAndProgress();
         renderStageLists();
@@ -1609,14 +1638,18 @@
       const text = inp.value.trim();
       if (!text || !currentUser) return;
       inp.value = "";
-      await setDoc(doc(db, "students", currentUser.uid), {
-        chatMessages: arrayUnion({
-          sender: "student",
-          author: studentData?.name || "الطالب",
-          text,
-          createdAt: Date.now()
-        })
-      }, { merge: true });
+      const ref = doc(db, "students", currentUser.uid);
+      const snap = await getDoc(ref);
+      const msgs = snap.exists() && Array.isArray(snap.data().chatMessages)
+        ? [...snap.data().chatMessages]
+        : [];
+      msgs.push({
+        sender: "student",
+        author: studentData?.name || "الطالب",
+        text,
+        createdAt: Date.now()
+      });
+      await setDoc(ref, { chatMessages: msgs }, { merge: true });
     });
 
     function openAdminChatForStudent(uid, name) {
@@ -1636,7 +1669,7 @@
           const data = snap.exists() ? snap.data() : {};
           renderChatMessagesInto(
             document.getElementById("adminChatMessages"),
-            data.chatMessages || []
+            Array.isArray(data.chatMessages) ? data.chatMessages : []
           );
         },
         (err) => {
@@ -1653,14 +1686,18 @@
       inp.value = "";
       statusEl.textContent = "";
       try {
-        await setDoc(doc(db, "students", activeChatStudentUid), {
-          chatMessages: arrayUnion({
-            sender: "admin",
-            author: "مس مروة",
-            text,
-            createdAt: Date.now()
-          })
-        }, { merge: true });
+        const ref = doc(db, "students", activeChatStudentUid);
+        const snap = await getDoc(ref);
+        const msgs = snap.exists() && Array.isArray(snap.data().chatMessages)
+          ? [...snap.data().chatMessages]
+          : [];
+        msgs.push({
+          sender: "admin",
+          author: "مس مروة",
+          text,
+          createdAt: Date.now()
+        });
+        await setDoc(ref, { chatMessages: msgs }, { merge: true });
       } catch (err) {
         statusEl.textContent = "تعذر إرسال الرسالة: " + err.message;
       }
@@ -2105,19 +2142,25 @@
       box.innerHTML = `<p style="color:var(--muted); font-size:0.85rem;">جاري تحميل الطلاب...</p>`;
       try {
         const snap = await getDocs(collection(db, "students"));
-        studentsCache = snap.docs.map((d) => {
+        const rows = [];
+        for (const d of snap.docs) {
           const data = d.data();
-          return {
+          const code = data.studentCode || buildStudentCode(d.id);
+          if (!data.studentCode) {
+            setDoc(doc(db, "students", d.id), { studentCode: code }, { merge: true }).catch(() => {});
+          }
+          rows.push({
             uid: d.id,
             name: data.name || "طالب",
             email: data.email || "",
             phone: data.phone || "غير مسجل",
             stage: data.stage || "غير محددة",
-            studentCode: data.studentCode || buildStudentCode(d.id),
+            studentCode: code,
             suspended: Boolean(data.suspended),
             passedExams: Array.isArray(data.passedExams) ? data.passedExams : []
-          };
-        });
+          });
+        }
+        studentsCache = rows;
         renderAdminStudentsList();
       } catch (err) {
         box.innerHTML = `<p style="color:var(--danger); font-size:0.85rem;">تعذر تحميل الطلاب: ${escapeHtml(err.message)}</p>`;
@@ -2136,7 +2179,7 @@
             s.name.toLowerCase().includes(q) ||
             s.stage.toLowerCase().includes(q)
           )
-        : studentsCache.slice(0, 20);
+        : studentsCache;
 
       if (!filtered.length) {
         box.innerHTML = `<p style="color:var(--muted); font-size:0.85rem;">لا يوجد طلاب مطابقون.</p>`;
